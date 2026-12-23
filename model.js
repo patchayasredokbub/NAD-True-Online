@@ -39,8 +39,8 @@ const Model = (() => {
   }
 
   async function sales(blob, name, onProgress) {
-    const cols = ["SOURCES", "SUBS_STATUS", "ACTIVATION_DAY", "ASSET_NUM", "PARTNER_CODE", "TDS_SPECIAL_CHANNEL", "GROUP_CHANNEL", "TDS_REGION_PARTNER", "TDS_REGION_CUST", "TEAM_CODE_CUST", "ORG_LEVEL_AA_NAME_CUST", "PROMOTION_CODE", "PROMOTION_DESC", "RC_PRICE"];
-    const tm = dict(), ch = dict(), pr = dict(), desc = {}, agg = new Map(), pool = {}, a = [], at = [], months = {}, seen = new Set(); let max = 0, rows = 0;
+    const cols = ["SOURCES", "SUBS_STATUS", "ACTIVATION_DAY", "ASSET_NUM", "PARTNER_CODE", "PARTNER_NAME", "TDS_PROVINCE_PARTNER", "TDS_SPECIAL_CHANNEL", "GROUP_CHANNEL", "TDS_REGION_PARTNER", "TDS_REGION_CUST", "TEAM_CODE_CUST", "ORG_LEVEL_AA_NAME_CUST", "PROMOTION_CODE", "PROMOTION_DESC", "RC_PRICE"];
+    const tm = dict(), ch = dict(), pr = dict(), desc = {}, agg = new Map(), pool = {}, staff = new Map(), a = [], at = [], months = {}, seen = new Set(); let max = 0, rows = 0;
     await X.rows(blob, {
       pick: l => l.find(s => s.name.trim().toLowerCase() === "data"), isHeader: c => has(c, "SOURCES", "ASSET_NUM"), onProgress,
       onHeader: h => need(h, cols, "true_online_new_sales"),
@@ -52,6 +52,8 @@ const Model = (() => {
         let team = g("TEAM_CODE_CUST").trim(); if (!team || team === "ไม่ระบุ") team = "~" + g("ORG_LEVEL_AA_NAME_CUST").trim();
         const t = tm.i(team), south = g("TDS_REGION_PARTNER").trim() === "South" || g("TDS_REGION_CUST").trim() === "South", grp = g("GROUP_CHANNEL").trim(), code = id(g("PARTNER_CODE"));
         if (south || grp === "Direct Sales") pool[code] = (pool[code] || 0) + 1;
+        const sc = g("TDS_SPECIAL_CHANNEL").trim();
+        if (sc === "Direct Sales Van" || sc === "Sale Social Officer") { const k = code + "|" + sc + "|" + g("TDS_PROVINCE_PARTNER").trim(); let e = staff.get(k); if (!e) staff.set(k, e = [code, g("PARTNER_NAME").trim(), g("TDS_PROVINCE_PARTNER").trim(), sc, 0]); e[4]++; }
         if (south) { a.push(asset); at.push(t); }
         const pc = g("PROMOTION_CODE").trim() || "ไม่ระบุ", p = pr.i(pc); desc[p] = desc[p] || g("PROMOTION_DESC").trim();
         const k = t + "," + ch.i(g("TDS_SPECIAL_CHANNEL").trim() + "|" + grp) + "," + p, rc = num(g("RC_PRICE")); let e = agg.get(k); if (!e) agg.set(k, e = [0, 0, 0]);
@@ -62,7 +64,7 @@ const Model = (() => {
     const ym = +Object.entries(months).sort((x, y) => y[1] - x[1])[0]?.[0] || +(name.match(/20\d{4}/) || [0])[0];
     const last = Date.UTC(Math.floor(ym / 100), ym % 100, 0) / 864e5, G = { t: [], c: [], p: [], n: [], s: [], z: [] };
     for (const [k, e] of agg) { const q = k.split(","); G.t.push(+q[0]); G.c.push(+q[1]); G.p.push(+q[2]); G.n.push(e[0]); G.s.push(r2(e[1])); G.z.push(e[2]); }
-    return { meta: { kind: "sales", ym, file: name, rows, last: max, full: max >= last }, parts: { pool, map: { tm: tm.l, ch: ch.l, pr: pr.l.map((c, i) => [c, desc[i]]), g: G, a, at } } };
+    return { meta: { kind: "sales", ym, file: name, rows, last: max, full: max >= last }, parts: { pool: { n: pool, s: [...staff.values()] }, map: { tm: tm.l, ch: ch.l, pr: pr.l.map((c, i) => [c, desc[i]]), g: G, a, at } } };
   }
 
   async function master(blob, name, onProgress) {

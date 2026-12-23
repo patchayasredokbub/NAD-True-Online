@@ -79,7 +79,7 @@ async function delPack(id) { const m = packs[id]; await store.del("packs/" + id)
 let upKind = "", busy = false;
 const pick = (k, multi) => { if (busy) return toast("กำลังอ่านไฟล์ก่อนหน้าอยู่"); upKind = k; $("file").multiple = !!multi; $("file").value = ""; $("file").click(); };
 $("file").onchange = () => { const f = [...$("file").files]; if (f.length) upload(upKind, f); };
-const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=2612231508"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
+const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=2612231519"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
 async function upload(k, files) {
   busy = true; const kind = k === "unpaid" || k === "master" ? k : "sales", msg = [], bad = [];
   for (const f of files) {
@@ -126,23 +126,39 @@ function build() {
       return { due, st, dpd: x, amt: U["b" + b][i], live: st === 1 && !!due && x <= 30 && +iso(due).slice(0, 7).replace("-", "") <= thisYm, over: st === 1 && !!due && x >= 1 && x <= 30, lost: st === 1 && !!due && x > 30 }; });
     rows.push({ a: U.a[i], c: U.c[i], prov: U.pv[U.v[i]], ch, code, name, m: U.m[i], B, live: !B[1].lost && (B[0].live || B[1].live), over: !B[1].lost && (B[0].over || B[1].over), nad: B[1].lost });
   }
+  names();
+}
+/* One person can have several partner codes (moved between VAN and SSO, or got a new code), so staff are grouped by name.
+   The list holds only people with Connect sales in the new_sales files of the months that still matter. */
+let STAFF = null, staffSig = "", noSales = [];
+const pkey = n => String(n || "").replace(/^(คุณ|นางสาว|น\.ส\.|นาง|นาย)\s*/, "").replace(/\s+/g, " ").trim(), codeName = new Map();
+function names() { const at = new Map(); for (const r of rows) if (r.m >= (at.get(r.code) || 0)) { at.set(r.code, r.m); if (!codeName.has(r.code) || !codeName.get(r.code).sales) codeName.set(r.code, { name: r.name }); } for (const r of rows) r.pk = pkey(codeName.get(r.code).name); }
+const salesId = ym => packs["sales-" + ym] ? "sales-" + ym : packs["sales-current"]?.ym === ym ? "sales-current" : "";
+async function loadStaff() {
+  const ms = actMonths(), ids = ms.map(salesId), sig = uv + "|" + ids.map(i => i && i + packs[i].v).join(); if (sig === staffSig) return; staffSig = sig;
+  let got; try { got = await Promise.all(ids.map(i => i ? part(i, "pool") : null)); } catch { if (staffSig === sig) staffSig = ""; return toast("โหลดรายชื่อพนักงานไม่สำเร็จ"); } if (sig !== staffSig) return;
+  const P = new Map(); noSales = ms.filter((m, i) => !got[i]?.s); codeName.clear();
+  got.forEach((g, i) => (g?.s || []).forEach(([code, name, prov, ch]) => { if (!codeName.has(code)) codeName.set(code, { name, sales: 1 }); const k = pkey(codeName.get(code).name); let e = P.get(k); if (!e) P.set(k, e = { key: k, name: codeName.get(code).name, codes: new Set(), prov: new Set(), ch: new Set(), ms: new Set() }); e.codes.add(code); e.prov.add(prov); e.ch.add(ch); e.ms.add(ms[i]); }));
+  names(); for (const r of rows) if (ms.includes(r.m)) { let e = P.get(r.pk); if (!e && noSales.length === ms.length) P.set(r.pk, e = { key: r.pk, name: r.name, codes: new Set(), prov: new Set([r.prov]), ch: new Set(), ms: new Set() }); if (e) { e.ch.add(r.ch); e.codes.add(r.code); } }
+  STAFF = P; filters(); summary(); list();
 }
 const bucket = x => x <= 0 ? 0 : x <= 10 ? 1 : x <= 20 ? 2 : 3, stOf = r => fu[r.a]?.st || "ยังไม่โทร";
-const scope = r => (!S.prov || r.prov === S.prov) && (!S.ch || r.ch === S.ch) && (!S.staff || r.code === S.staff);
+const scope = r => (!S.prov || r.prov === S.prov) && (!S.ch || r.ch === S.ch) && (!S.staff || r.pk === S.staff);
 const owed = r => r.B.reduce((s, b) => s + (b.over ? b.amt : 0), 0);
 const limitDay = r => { const l = r.B.filter(b => b.live).map(b => b.due + 30); return l.length ? Math.min(...l) : 0; };
-function staffList() { const m = new Map(); for (const r of rows) if ((!S.prov || r.prov === S.prov) && (!S.ch || r.ch === S.ch)) { const e = m.get(r.code) || { code: r.code, name: r.name, m: 0, n: 0 }; if (r.m >= e.m) { e.m = r.m; e.name = r.name; } if (r.over) e.n++; m.set(r.code, e); } return [...m.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "th")); }
+const label = e => [...e.codes].join(", ") + " - " + e.name;
+function staffList() { if (!STAFF) return []; const n = new Map(); for (const r of rows) if (r.over && (!S.prov || r.prov === S.prov) && (!S.ch || r.ch === S.ch)) n.set(r.pk, (n.get(r.pk) || 0) + 1); return [...STAFF.values()].filter(e => (!S.prov || e.prov.has(S.prov)) && (!S.ch || e.ch.has(S.ch))).map(e => ({ ...e, n: n.get(e.key) || 0 })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "th")); }
 
 function filters() {
   const pv = [...new Set(rows.map(r => r.prov))].sort(); if (S.prov === null || (S.prov && !pv.includes(S.prov))) S.prov = pv.includes("SONGKHLA") ? "SONGKHLA" : "";
   $("fProv").innerHTML = `<option value="">ทุกจังหวัด</option>` + pv.map(p => `<option>${esc(p)}</option>`).join(""); $("fProv").value = S.prov; $("fCh").value = S.ch; $("sort").value = S.sort;
-  if (S.staff && !staffList().some(s => s.code === S.staff)) S.staff = ""; staffBox();
+  if (STAFF && S.staff && !staffList().some(s => s.key === S.staff)) S.staff = ""; staffBox();
   const am = actMonths(); S.mo = S.mo.filter(m => am.includes(+m)); $("cMo").innerHTML = am.map(m => `<button data-v="${m}">${ymT(m)}<small>เกรด ${ymT(addYm(m, 4))}</small></button>`).join("");
   document.querySelectorAll(".ch[data-g] button").forEach(b => b.setAttribute("aria-pressed", S[b.parentNode.dataset.g].includes(b.dataset.v)));
 }
-function staffBox() { const s = staffList().find(x => x.code === S.staff); if (document.activeElement !== $("fStaff")) $("fStaff").value = s ? s.code + " - " + s.name : ""; $("staffX").hidden = !s; }
+function staffBox() { const s = staffList().find(x => x.key === S.staff); if (document.activeElement !== $("fStaff")) $("fStaff").value = s ? label(s) : ""; $("staffX").hidden = !s; }
 let hi = -1; const lst = $("staffList");
-function drawStaff() { const q = $("fStaff").value.trim().toLowerCase(), cur = staffList().find(x => x.code === S.staff), all = !q || (cur && q === (cur.code + " - " + cur.name).toLowerCase()); const l = staffList().filter(s => all || (s.code + " - " + s.name).toLowerCase().includes(q)); lst.innerHTML = l.map((s, i) => `<li role="option" data-c="${esc(s.code)}" class="${i === hi ? "hi" : ""}"><span>${esc(s.code)} - ${esc(s.name)}</span><small>${s.n ? "ค้าง " + s.n : ""}</small></li>`).join("") || `<li><small>ไม่พบชื่อนี้</small></li>`; lst.hidden = false; $("fStaff").setAttribute("aria-expanded", "true"); }
+function drawStaff() { const q = $("fStaff").value.trim().toLowerCase(), cur = staffList().find(x => x.key === S.staff), all = !q || (cur && q === label(cur).toLowerCase()); const l = staffList().filter(s => all || label(s).toLowerCase().includes(q)); lst.innerHTML = l.map((s, i) => `<li role="option" data-c="${esc(s.key)}" class="${i === hi ? "hi" : ""}"><span>${esc(label(s))}</span><small>${s.n ? "ค้าง " + s.n : ""}</small></li>`).join("") || `<li><small>${STAFF ? "ไม่พบชื่อนี้" : "กำลังโหลดรายชื่อ…"}</small></li>`; if (STAFF && noSales.length) lst.innerHTML += `<li><small style="white-space:normal">ยังไม่มีไฟล์ new_sales ${noSales.map(ymT).join(", ")} รายชื่อเดือนนี้จึงยังไม่ครบ</small></li>`; lst.hidden = false; $("fStaff").setAttribute("aria-expanded", "true"); }
 const shut = () => { lst.hidden = true; hi = -1; $("fStaff").setAttribute("aria-expanded", "false"); };
 const setStaff = c => { S.staff = c; shut(); $("fStaff").blur(); staffBox(); changed(); };
 $("fStaff").onfocus = () => { $("fStaff").select(); drawStaff(); }; $("fStaff").oninput = () => { hi = -1; drawStaff(); }; $("fStaff").onblur = () => setTimeout(() => { shut(); staffBox(); }, 160);
@@ -168,11 +184,11 @@ async function summary() {
   const draw = (g, c, h) => { if (seq !== gSeq) return; $("kGr").innerHTML = `<div class="top"><span>คาดการณ์ Grading</span>${sel}</div><div class="g ${c}"><i>${g}</i><div>${h}</div></div>`; if ($("gM")) $("gM").onchange = e => { S.act = +e.target.value; summary(); }; };
   if (!S.staff) return draw("?", "", `<b style="font-size:1.1rem">เลือกชื่อพนักงานขาย</b><p>เพื่อคำนวณเกรดรายคน</p><button class="btn" style="margin-top:6px" onclick="document.getElementById('fStaff').focus()">เลือกชื่อ</button>`);
   if (!ym) return draw("–", "", "<p>ไม่มีเดือนติดตั้งที่บิลยังอยู่ใน 30 DPD</p>");
-  const id = packs["sales-" + ym] ? "sales-" + ym : packs["sales-current"]?.ym === ym ? "sales-current" : "";
+  const id = salesId(ym), who = STAFF?.get(S.staff); if (!who) return draw("–", "", "<p>กำลังโหลดรายชื่อ…</p>");
   if (!id) return draw("–", "", `<p>ยังไม่มีไฟล์ new_sales ของ ${ymT(ym)} ในฐานข้อมูล</p>`);
   let P; try { P = await part(id, "pool"); } catch { return draw("–", "", "<p>โหลดยอดติดตั้งไม่สำเร็จ ลองเปิดหน้านี้ใหม่</p>"); }
-  const n = P[S.staff] || 0, mine = rows.filter(r => r.code === S.staff && r.m === ym), nad = mine.filter(r => r.nad).length, due = mine.filter(r => r.B[1].over).length;
-  if (!n) return draw("–", "", `<p>ไม่มียอด Connect ใน ${ymT(ym)}<br>ถ้าเป็นพนักงานใหม่เดือนนี้ = เกรด C</p>`);
+  const cnt = P.n || P, n = [...who.codes].reduce((t, c) => t + (cnt[c] || 0), 0), mine = rows.filter(r => r.pk === S.staff && r.m === ym), nad = mine.filter(r => r.nad).length, due = mine.filter(r => r.B[1].over).length;
+  if (!n) return draw("–", "", `<p>ไม่มียอด Connect ใน ${ymT(ym)}${[...who.ms].some(m => m < ym) ? "" : "<br>ถ้าเป็นพนักงานใหม่เดือนนี้ = เกรด C"}</p>`);
   /* NAD = Bill2 past 30 DPD. "now" counts NAD only; "risk" adds Bill2 that is 1-30 days overdue */
   const pN = nad / n * 100, pR = (nad + due) / n * 100, cap = l => Math.floor(n * l / 100 + 1e-9); let next = "";
   for (const [lim, nm] of [[20, "D"], [10, "B"], [5, "A+"]]) if (pR > lim && nad <= cap(lim)) { next = `ตามเก็บ Bill2 อีก ${nad + due - cap(lim)} Circuit ได้เกรด ${nm}`; break; }
@@ -230,8 +246,8 @@ function form(a, box) {
 const CP = { van: [["VAN", "Direct Sales Van"]], sso: [["SSO", "Sale Social Officer"]], both: [["VAN", "Direct Sales Van"], ["SSO", "Sale Social Officer"]] };
 function summaryText(k) {
   const amt = l => fmt(l.reduce((s, r) => s + owed(r), 0), 2), cnt = (l, s) => l.filter(r => stOf(r) === s).length;
-  const sec = ([tag, ch]) => { const R = rows.filter(r => r.ch === ch && r.over && (!S.prov || r.prov === S.prov)), by = new Map(); R.forEach(r => { if (!by.has(r.code)) by.set(r.code, []); by.get(r.code).push(r); });
-    return [`[${tag}] ${ch}`, `รวม ${R.length} Circuit ยอดค้าง ${amt(R)} บาท`, ...[...by.values()].sort((a, b) => b.length - a.length).map((l, i) => `\n${i + 1}. ${l[l.length - 1].name}\n- Account ที่มีบิลค้างเกินกำหนด: ${l.length}\n- ยอดค้างรวม: ${amt(l)} บาท\n- โทรแล้ว/นัดจ่าย (ต้องโทรตามอีกรอบ): ${cnt(l, "โทรแล้ว/นัดจ่าย")} เคส\n- แจ้งว่าจ่ายแล้ว: ${cnt(l, "แจ้งว่าจ่ายแล้ว")} เคส\n- ยังไม่โทร: ${cnt(l, "ยังไม่โทร")} เคส`)].join("\n"); };
+  const sec = ([tag, ch]) => { const R = rows.filter(r => r.ch === ch && r.over && (!S.prov || r.prov === S.prov)), by = new Map(), off = []; R.forEach(r => { if (STAFF && !STAFF.has(r.pk)) return off.push(r); if (!by.has(r.pk)) by.set(r.pk, []); by.get(r.pk).push(r); });
+    return [`[${tag}] ${ch}`, `รวม ${R.length} Circuit ยอดค้าง ${amt(R)} บาท`, ...[...by.values()].sort((a, b) => b.length - a.length).map((l, i) => `\n${i + 1}. ${STAFF?.get(l[0].pk)?.name || l[0].name}\n- Account ที่มีบิลค้างเกินกำหนด: ${l.length}\n- ยอดค้างรวม: ${amt(l)} บาท\n- โทรแล้ว/นัดจ่าย (ต้องโทรตามอีกรอบ): ${cnt(l, "โทรแล้ว/นัดจ่าย")} เคส\n- แจ้งว่าจ่ายแล้ว: ${cnt(l, "แจ้งว่าจ่ายแล้ว")} เคส\n- ยังไม่โทร: ${cnt(l, "ยังไม่โทร")} เคส`), ...(off.length ? [`\nพนักงานที่ไม่มียอดขายในเดือนที่มีผลแล้ว: ${off.length} Circuit ยอด ${amt(off)} บาท`] : [])].join("\n"); };
   return [`สรุปการติดตาม NAD - ${S.prov || "ทุกจังหวัด"}`, `วันที่ ${dT(T)} (Unpaid Data ณ ${dT(U.asof)})`, "", CP[k].map(sec).join("\n\n--------------------\n\n")].join("\n");
 }
 const cpMenu = on => { $("cpm").hidden = !on; $("copy").setAttribute("aria-expanded", on); };
@@ -328,7 +344,7 @@ async function onPacks(o, cached) {
   if (cached && !Object.keys(o).length) return; packs = Object.defineProperty({ ...o }, "ready", { value: true, enumerable: false }); head();
   if (!packs.unpaid) { U = null; uv = ""; rows = []; summary(); list(); return; }
   const v = packs.unpaid.v; if (v !== uv) { try { const d = await part("unpaid", "main"); if (packs.unpaid?.v !== v) return; U = d; uv = v; loadErr = false; } catch { if (!U) { loadErr = true; list(); } else toast("โหลด Unpaid Data ชุดใหม่ไม่สำเร็จ"); return; } build(); }
-  filters(); summary(); watchFu(); list();
+  filters(); summary(); watchFu(); list(); loadStaff();
 }
 async function start(data) {
   if (data?.S) { Object.assign(S, data.S); $("fQ").value = S.q; openA = data.openA; draft = data.draft; }
@@ -336,6 +352,6 @@ async function start(data) {
   store = window.NAD_API ? sheetStore(window.NAD_API) : db ? sharedStore(db) : localStore(); const slow = setTimeout(() => { if (!packs.ready && !$("pin").open) note("ยังเชื่อมต่อข้อมูลไม่ได้ กำลังลองใหม่…"); }, 10000);
   store.watch("packs", 0, (o, c) => { clearTimeout(slow); if (!busy && !packs.ready) note(""); onPacks(o, c); }, e => { clearTimeout(slow); loadErr = true; note(esc(e?.code === "setup" || e?.code === "server" ? e.message : "เชื่อมต่อฐานข้อมูลไม่ได้ ลองเปิดหน้านี้ใหม่"), true); list(); });
 }
-addEventListener("visibilitychange", () => { if (!document.hidden && today() !== T) { T = today(); build(); if (store) { head(); filters(); summary(); watchFu(); list(); } } });
+addEventListener("visibilitychange", () => { if (!document.hidden && today() !== T) { T = today(); build(); if (store) { head(); filters(); summary(); watchFu(); list(); loadStaff(); } } });
 window.claude?.hot?.snapshot?.(() => ({ S, openA, draft })); window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
 }
