@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ติดตาม NAD - True Online</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="แดชบอร์ดติดตาม Circuit True Online ที่มีบิลค้างชำระ (NAD) สำหรับทีม Direct Sales กรองตามจังหวัดและพนักงานขาย บันทึกการติดตาม คาดการณ์เกรด อัปโหลดไฟล์ Excel และดูแผนที่ Where NAD? กับ โปรไหนขายดีที่ไหน ถึงระดับตำบล โทนฟ้าขาว">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#eef5fd;--panel:#fff;--fg:#152238;--muted:#5b6983;--line:#dce8f6;--soft:#edf3fb;--accent:#1a73e8;--dark:#0b4f9c;--asoft:#e3effd;--tint:#d8e9fc;--tline:#b8d5f6;--ok:#0b7d5b;--okb:#dff6ee;--warn:#a35a00;--warnb:#fff1dc;--bad:#c4371e;--badb:#fde7e2;--idle:#56647d;--idleb:#edf1f7;--vio:#6b45c6;--viob:#f1ecfc;--shadow:0 6px 24px rgba(26,115,232,.07)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1522;--panel:#152033;--fg:#e6eefa;--muted:#9babc4;--line:#24344d;--soft:#1c2a40;--accent:#2f7fe6;--dark:#9cc6ff;--asoft:#16304f;--tint:#13263e;--tline:#24406a;--ok:#3fd1a1;--okb:#123329;--warn:#f3b04f;--warnb:#3a2a12;--bad:#ff8a73;--badb:#3d1f1a;--idle:#a4b3cb;--idleb:#1e2b40;--vio:#c2a8ff;--viob:#271f42;--shadow:0 6px 24px rgba(0,0,0,.25)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1522;--panel:#152033;--fg:#e6eefa;--muted:#9babc4;--line:#24344d;--soft:#1c2a40;--accent:#2f7fe6;--dark:#9cc6ff;--asoft:#16304f;--tint:#13263e;--tline:#24406a;--ok:#3fd1a1;--okb:#123329;--warn:#f3b04f;--warnb:#3a2a12;--bad:#ff8a73;--badb:#3d1f1a;--idle:#a4b3cb;--idleb:#1e2b40;--vio:#c2a8ff;--viob:#271f42;--shadow:0 6px 24px rgba(0,0,0,.25)}
+[hidden]{display:none!important}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.5 Prompt,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}h1,h2,h3,p{margin:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.n{font-variant-numeric:tabular-nums}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1360px;margin:auto;padding:0 20px;display:flex;flex-direction:column;gap:16px}
+.btn{border:1px solid var(--tline);background:var(--panel);color:var(--dark);border-radius:12px;padding:9px 14px;min-height:44px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{background:var(--asoft)}.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}.btn.pri:hover{filter:brightness(1.08)}.btn:disabled{opacity:.55;cursor:default}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--panel);border-bottom:1px solid var(--line);margin-bottom:16px}
+header .wrap{padding-block:14px 16px;gap:14px}
+.ttl{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#2b8cff,#0b5fd0);color:#fff;font-weight:700;font-size:.86rem;flex:none}
+h1{font-weight:500;font-size:1.55rem;line-height:1.2}.sub{color:var(--muted);font-size:.85rem}
+.tools{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:stretch}
+.box{border:1px solid var(--tline);background:var(--tint);border-radius:16px;padding:9px 10px 10px;display:flex;flex-direction:column;gap:7px}
+.box>span{font-size:.8rem;font-weight:600;color:var(--dark)}.box>div{display:flex;gap:8px;flex-wrap:wrap}
+.up{position:relative;border:1px dashed var(--tline);background:var(--panel);border-radius:12px;padding:7px 10px;text-align:left;display:flex;gap:7px;align-items:center;min-height:50px;color:var(--dark)}
+.up:hover,.up.drag{background:var(--asoft);border-color:var(--accent)}.up b{display:block;font-weight:500;font-size:.86rem;line-height:1.3;color:var(--fg)}.up small{display:block;font-size:.8rem;color:var(--muted);line-height:1.3}
+.db .up{border-style:solid}.acts{display:flex;gap:10px}.acts .copy{height:auto;align-self:stretch;max-width:140px;padding-inline:11px;line-height:1.3;text-align:left}
+.lqa .btn{white-space:nowrap}
+#note{padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:.9rem}#note.err{background:var(--badb);color:var(--bad);border-color:var(--bad)}
+.pbar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:9px;transition:width .2s}
+@media(max-width:760px){.tools .box,.acts{width:100%}.data{display:grid;grid-template-columns:1fr;gap:10px;width:100%}.box .up{flex:1 1 140px}.acts .copy{max-width:none;width:100%}.lqa .btn{flex:1 1 auto}h1{font-size:1.3rem}.wrap{padding-inline:14px}}
+.data{display:flex;gap:10px;flex-wrap:wrap}#tgl{display:none}
+@media(max-width:760px){.acts{flex-wrap:wrap}#tgl{display:flex;order:2;width:100%}.tools .data{display:none;order:3}.tools.open .data{display:grid}}
+</style>
+<header><div class="wrap">
+  <div class="ttl"><span class="logo">NAD</span><div><h1>ติดตาม NAD - True Online</h1><p class="sub" id="asof">กำลังโหลดข้อมูล…</p></div></div>
+  <div class="tools" id="tools">
+    <button class="btn" id="tgl" aria-expanded="false" aria-controls="data">ไฟล์ข้อมูล (อัปโหลด)</button>
+    <div class="data" id="data">
+      <div class="box"><span>อัปเดตประจำ (ใช้ไฟล์ล่าสุด)</span><div>
+        <button class="up" data-up="unpaid"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span><b>Unpaid Data</b><small id="uUnpaid">–</small></span></button>
+        <button class="up" data-up="cur"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span><b>new_sales ระหว่างเดือน</b><small id="uCur">–</small></span></button></div></div>
+      <div class="box db"><span>ฐานข้อมูล (เก็บไว้ใช้ต่อ)</span><div>
+        <button class="up" data-db="sales"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span><b>new_sales ครบเดือน</b><small id="uDb">–</small></span></button>
+        <button class="up" data-db="master"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span><b>Master_MOOC</b><small id="uMaster">–</small></span></button></div></div>
+    </div>
+    <div class="acts">
+      <button class="btn copy" id="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="12" rx="2"/><path d="M5 15H4V4a1 1 0 0 1 1-1h10v2"/></svg>สรุปการติดตาม NAD</button>
+      <div class="box lqa"><span>Lead Qualification Assistant</span><div><button class="btn pri" id="mNad">Where NAD?</button><button class="btn pri" id="mPro">โปรไหนขายดีที่ไหน</button></div></div>
+    </div>
+  </div>
+  <div id="note" role="status" hidden></div>
+  <input type="file" id="file" accept=".xlsx,.xlsm" hidden>
+</div></header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end;background:var(--tint);border:1px solid var(--tline);border-radius:20px;padding:14px 18px 16px}
+.f{display:flex;flex-direction:column;gap:5px;flex:1 1 200px}.f>span,.f>label{font-size:.82rem;font-weight:600;color:var(--dark)}
+.f select,.f input,.srt{font-size:16px;font-weight:500;border:1px solid var(--tline);border-radius:10px;padding:9px 12px;min-height:44px;width:100%;background:var(--panel)}
+.cb{position:relative}.cb ul{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);margin:0;padding:6px;list-style:none;background:var(--panel);border:1px solid var(--tline);border-radius:14px;box-shadow:0 14px 30px rgba(10,40,90,.2);max-height:320px;overflow:auto}
+.cb li{padding:9px 10px;border-radius:9px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-size:.92rem}.cb li:hover,.cb li.hi{background:var(--asoft)}.cb li small{color:var(--muted);white-space:nowrap}
+.cb .x{position:absolute;right:2px;top:2px;width:40px;height:40px;border:0;background:none;color:var(--muted);font-size:1.1rem}.cb input{padding-right:42px}
+.kp{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:12px}
+.k{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:18px;padding:14px 18px 16px;background:var(--panel);box-shadow:var(--shadow)}
+.k::after{content:"";position:absolute;right:-28px;bottom:-34px;width:92px;height:92px;border-radius:50%;background:var(--asoft)}.k>*{position:relative;z-index:1}
+.k span{font-size:.88rem;font-weight:500;color:var(--muted);display:block}.k b{font-size:1.9rem;font-weight:600;line-height:1.25}.k b small{font-size:.95rem;font-weight:400;color:var(--muted)}.k p{font-size:.84rem;color:var(--muted)}
+.gr{grid-column:3;grid-row:1/3;display:flex;flex-direction:column;gap:8px}.gr .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.gr .g{display:flex;align-items:center;gap:14px}.gr .g i{font-style:normal;font-weight:700;font-size:2.4rem;line-height:1;min-width:88px;height:88px;border-radius:22px;display:grid;place-items:center;background:var(--idleb);color:var(--idle)}
+.gA i{background:var(--okb)!important;color:var(--ok)!important}.gB i{background:var(--asoft)!important;color:var(--dark)!important}.gD i{background:var(--warnb)!important;color:var(--warn)!important}.gE i{background:var(--badb)!important;color:var(--bad)!important}
+.gr select{border:1px solid var(--tline);background:var(--asoft);border-radius:9px;padding:5px 8px;min-height:38px;font-size:.85rem;max-width:100%}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g2 .g{gap:10px;align-items:flex-start}.g2 .g i{min-width:58px;height:58px;font-size:1.6rem;border-radius:16px}.g2 b{font-size:1.35rem}.g2 span{font-size:.82rem;line-height:1.3}.gr .nx{font-size:inherit;color:var(--fg);font-weight:600}
+@media(max-width:820px){.kp{grid-template-columns:1fr 1fr}.gr{grid-column:1/-1;grid-row:auto;order:9}.k{padding:12px 14px}.k b{font-size:1.45rem}}
+.flt{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 8px;box-shadow:var(--shadow);display:grid;grid-template-columns:1.25fr .7fr 1fr 1.6fr}
+.fr{padding:0 12px}.fr+.fr{border-left:1px solid var(--line)}.fr>span{display:block;font-size:.88rem;font-weight:600;color:var(--dark);padding:0 8px 5px}
+.ch{display:flex;flex-direction:column;gap:1px}.ch button{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;border-radius:8px;padding:4px 8px;min-height:34px;font-size:.9rem;text-align:left;line-height:1.3}
+.ch button::before{content:"";flex:none;width:17px;height:17px;border:1.5px solid var(--tline);border-radius:5px;background:var(--panel) center/13px no-repeat}
+.ch button:hover{background:var(--soft)}.ch button[aria-pressed=true]{background:var(--asoft);color:var(--dark);font-weight:500}
+.ch button[aria-pressed=true]::before{border-color:var(--accent);background-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l5 5 9-11'/%3E%3C/svg%3E")}
+.ch small{font-size:.8rem;font-weight:400;color:var(--muted)}
+@media(max-width:1000px){.flt{grid-template-columns:1fr 1fr;row-gap:14px;padding:14px 6px}.fr:nth-child(3){border-left:0}.fr{padding:0 8px}.ch button{flex-wrap:wrap;gap:0 9px;min-height:42px}.ch small{margin-left:26px;flex-basis:100%;text-align:left}}
+@media(max-width:600px){.fr{padding:0 4px}.ch button{padding:4px 6px;font-size:.86rem;flex-wrap:nowrap;gap:8px}.ch button:has(small){flex-wrap:wrap}}
+</style>
+<main class="wrap">
+  <section class="bar" aria-label="ตัวกรอง">
+    <div class="f"><label for="fProv">TDS Province Partner</label><select id="fProv"></select></div>
+    <div class="f"><label for="fCh">TDS Special Channel</label><select id="fCh"><option value="">ทั้งหมด</option><option>Direct Sales Van</option><option>Sale Social Officer</option></select></div>
+    <div class="f" style="flex-basis:290px"><label for="fStaff">ชื่อพนักงานขาย</label><div class="cb"><input id="fStaff" role="combobox" aria-expanded="false" aria-controls="staffList" autocomplete="off" placeholder="ทั้งหมด (พิมพ์ชื่อหรือรหัส)"><button class="x" id="staffX" aria-label="ล้างชื่อพนักงานขาย" hidden>✕</button><ul id="staffList" role="listbox" hidden></ul></div></div>
+    <div class="f" style="flex-basis:260px"><label for="fQ">ค้นหา Circuit</label><input id="fQ" type="search" autocomplete="off" placeholder="Asset Num, Account ID (ไม่ต้องครบทุกหลัก)"></div>
+  </section>
+
+  <section class="kp" aria-label="สรุป">
+    <div class="k"><span>Account ทั้งหมดที่มีบิลค้างเกินกำหนด</span><b class="n" id="kAll">–</b></div>
+    <div class="k"><span>ยอดค้างรวม</span><b class="n" id="kAmt">–</b></div>
+    <div class="k gr" id="kGr"></div>
+    <div class="k"><span>Account ค้างจ่ายบิล1</span><b class="n" id="kB1">–</b></div>
+    <div class="k"><span>Account ค้างจ่ายบิล2</span><b class="n" id="kB2">–</b></div>
+  </section>
+
+  <section class="flt" aria-label="ตัวกรองรายการ">
+    <div class="fr"><span>เดือนติดตั้ง</span><div class="ch" data-g="mo" id="cMo"></div></div>
+    <div class="fr"><span>บิล</span><div class="ch" data-g="bill"><button data-v="1">Bill1</button><button data-v="2">Bill2</button></div></div>
+    <div class="fr"><span>เกินกำหนด</span><div class="ch" data-g="dpd"><button data-v="0">ยังไม่เกินกำหนดวัน</button><button data-v="1">เกิน 1-10 วัน</button><button data-v="2">เกิน 11-20 วัน</button><button data-v="3">เกิน 21-30 วัน</button></div></div>
+    <div class="fr"><span>การติดตาม</span><div class="ch" data-g="st"><button data-v="ยังไม่โทร">ยังไม่โทร</button><button data-v="โทรแล้ว/นัดจ่าย">โทรแล้ว/นัดจ่าย<small>เพื่อโทรติดตามอีกครั้ง</small></button><button data-v="โทรแล้ว/ติดต่อไม่ได้">โทรแล้ว/ติดต่อไม่ได้</button><button data-v="แจ้งว่าจ่ายแล้ว">แจ้งว่าจ่ายแล้ว</button></div></div>
+  </section>
+
+<style>
+.lh{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.lh h2{font-size:1.15rem;font-weight:500}.lh select{width:auto}.lh .btn{min-height:40px}
+#list{display:flex;flex-direction:column;gap:12px}
+.c{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px 18px}
+.cg{display:grid;grid-template-columns:1.25fr 1fr 1fr auto;gap:12px 20px;align-items:start}
+.c h3{font-size:1.2rem;font-weight:600;line-height:1.3}.c .as{font-weight:500}.c .pn{color:var(--muted);font-size:.9rem}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.t{font-size:.82rem;font-weight:600;border-radius:99px;padding:3px 11px;background:var(--idleb);color:var(--idle)}.t.ok{background:var(--okb);color:var(--ok)}.t.w{background:var(--warnb);color:var(--warn)}.t.b{background:var(--badb);color:var(--bad)}.t.a{background:var(--asoft);color:var(--dark)}.t.v{background:var(--viob);color:var(--vio)}
+.id{display:flex;gap:14px;align-items:flex-start}.id>div:last-child{flex:1}.cal{flex:none;width:92px;border:1px solid var(--tline);border-radius:14px;overflow:hidden;text-align:center;background:var(--panel);padding-bottom:7px}.cal span{display:block;background:var(--accent);color:#fff;font-size:.8rem;font-weight:500;padding:3px 0}.cal b{display:block;font-size:1.6rem;font-weight:600;line-height:1.2;padding-top:6px;color:var(--dark)}.cal small{display:block;font-size:.84rem;line-height:1.2;color:var(--muted)}
+.rm{border:0;background:none;color:var(--bad);text-decoration:underline;padding:4px 6px;margin:-4px 0;min-height:32px;font-size:.84rem}
+.bl{border-radius:14px;background:var(--soft);padding:9px 13px;font-size:.9rem}.bl b{font-weight:600;display:block}.bl.hot{background:var(--badb)}.bl.warm{background:var(--warnb)}.bl .am{font-size:1.12rem;font-weight:600}
+.fu{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:3px 16px;overflow-wrap:anywhere}.fu b{font-weight:500;color:var(--fg)}
+form{margin-top:14px;padding:14px;border-radius:14px;background:var(--tint);display:grid;grid-template-columns:repeat(4,1fr);gap:12px}form .w2{grid-column:span 2}form .full{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}form textarea{font-size:16px;border:1px solid var(--tline);border-radius:10px;padding:9px 12px;background:var(--panel);min-height:44px;width:100%;resize:vertical}form small{font-size:.82rem;color:var(--muted)}form .er{color:var(--bad);font-size:.88rem}form input:disabled{opacity:.5}
+.empty{padding:34px 20px;text-align:center;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:18px}.empty .btn{margin-top:12px}
+footer{color:var(--muted);font-size:.82rem;padding:6px 0 40px}
+@media(max-width:900px){.cg{grid-template-columns:1fr 1fr}.cg>.id{grid-column:1/-1}.cg>.go{grid-column:1/-1}.cg>.go .btn{width:100%}form{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){form{grid-template-columns:1fr}form .w2{grid-column:auto}.cg{gap:10px}.bl{padding:9px 10px}}
+</style>
+  <div class="lh"><h2 id="cnt">รายการ Circuit</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="clear" hidden>ล้างตัวกรอง</button><select class="srt" id="sort" aria-label="เรียงลำดับ"><option value="dpd">ใกล้ครบ 30 DPD ก่อน</option><option value="amt">ยอดค้าง มาก → น้อย</option><option value="nx">วันที่นัดชำระใกล้สุด</option></select></div></div>
+  <section id="list"></section>
+  <button class="btn" id="more" hidden style="align-self:center">แสดงเพิ่ม</button>
+  <footer>DPD นับจากวันครบกำหนดถึงวันนี้ · ขอบเขตแผนที่ดัดแปลงจาก <a href="https://github.com/chingchai/OpenGISData-Thailand">OpenGISData-Thailand</a> (CC BY 4.0)</footer>
+</main>
+
+<style>
+dialog{border:0;padding:0;background:var(--panel);color:var(--fg);border-radius:22px;box-shadow:0 30px 80px rgba(5,20,50,.4);width:min(1160px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:hidden}dialog::backdrop{background:rgba(8,18,38,.55)}
+dialog[open]{display:flex;flex-direction:column}#dlg{width:min(620px,calc(100vw - 24px))}
+.dh{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line)}.dh h2{font-size:1.2rem;font-weight:600;flex:1 1 auto}.dh select{width:auto;font-size:.9rem;min-height:40px;padding:6px 10px;max-width:100%}.dx{border:0;background:var(--idleb);border-radius:12px;width:44px;height:44px;font-size:1.1rem;order:1}
+@media(max-width:600px){.dh h2{flex:1}.dh select{order:2;flex:1 1 130px}}
+.db2{padding:16px 18px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px 14px}.row>div{flex:1}.row b{font-weight:500;display:block}.row small{color:var(--muted);overflow-wrap:anywhere}.row .btn{min-height:40px}.del{color:var(--bad);border-color:var(--bad)}
+.mb{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);flex:1;min-height:0;height:min(760px,calc(100dvh - 110px))}
+.mp{position:relative;background:var(--panel);display:flex;flex-direction:column;min-height:0}.cr{display:flex;flex-wrap:wrap;gap:2px 4px;padding:10px 14px;align-items:center;font-size:.92rem}.cr button{border:0;background:none;color:var(--dark);font-weight:500;padding:6px 8px;border-radius:8px;min-height:36px}.cr button:hover{background:var(--asoft)}.cr .go{margin-left:auto;border:1px solid var(--tline);background:var(--panel)}
+#map{flex:1;min-height:0;width:100%;display:block}#map path{stroke:var(--panel);stroke-width:1.2;vector-effect:non-scaling-stroke;cursor:pointer;fill:var(--idleb)}#map path:hover,#map path:focus{stroke:var(--dark);stroke-width:2.4;outline:0}#map path.on{stroke:var(--fg);stroke-width:3}#map path.few{fill-opacity:.5}
+#map text{pointer-events:none;text-anchor:middle;font-weight:500;paint-order:stroke}
+.lg{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 14px 12px;font-size:.82rem;color:var(--muted)}.lg i{display:inline-block;width:16px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}.lg .rp{width:110px;height:12px;border-radius:6px}
+#tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--panel);border-radius:10px;padding:7px 11px;font-size:.84rem;max-width:230px;z-index:3;line-height:1.4}
+.pn2{overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:14px;border-left:1px solid var(--line)}.pn2 h3{font-size:1.25rem;font-weight:600}.pn2 h4{margin:0 0 6px;font-size:.95rem;font-weight:600}
+.m3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.m3 div{background:var(--soft);border-radius:12px;padding:8px 10px}.m3 span{display:block;font-size:.8rem;color:var(--muted);line-height:1.3}.m3 b{font-size:1.2rem;font-weight:600}
+.ar{width:100%;border:0;background:none;text-align:left;padding:7px 6px;border-radius:9px;display:grid;grid-template-columns:1fr auto;gap:1px 10px;font-size:.9rem;min-height:44px}button.ar:hover{background:var(--asoft)}.ar em{font-style:normal;font-weight:600;text-align:right}.ar small+small{text-align:right}.ar span{overflow-wrap:anywhere}.ar small{color:var(--muted);font-size:.8rem}.ar .bb{grid-column:1/-1;height:6px;border-radius:9px;background:var(--soft);overflow:hidden}.ar .bb i{display:block;height:100%;border-radius:9px;background:var(--accent)}
+.wn{font-size:.86rem;background:var(--warnb);color:var(--warn);border-radius:12px;padding:9px 12px}
+@media(max-width:820px){.mb{display:block;overflow:auto;height:auto}.mp{height:min(58dvh,480px)}.pn2{border-left:0;overflow:visible}}
+#pin{width:min(380px,calc(100vw - 24px))}#pin form{margin:0;padding:24px;background:none;display:flex;flex-direction:column;gap:12px}#pin h2{font-size:1.25rem;font-weight:600}#pin p{color:var(--muted);font-size:.9rem}#pin input{font-size:16px;border:1px solid var(--tline);border-radius:10px;padding:9px 12px;min-height:44px;background:var(--panel)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--panel);border-radius:14px;padding:11px 18px;font-size:.92rem;z-index:99;max-width:calc(100vw - 32px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#dlg textarea{width:100%;height:300px;border:1px solid var(--tline);border-radius:12px;padding:12px;background:var(--soft);font-size:.92rem}
+</style>
+<dialog id="dlg" aria-labelledby="dlgT"><div class="dh"><h2 id="dlgT"></h2><button class="dx" data-close aria-label="ปิด">✕</button></div><div class="db2" id="dlgB"></div></dialog>
+<dialog id="mdl" aria-labelledby="mT"><div class="dh"><h2 id="mT"></h2><select class="srt" id="mCh" aria-label="ช่องทางขาย"><option value="ds">Direct Sales ทั้งหมด</option><option value="focus">Van + Sale Social Officer</option><option value="all">ทุกช่องทาง</option></select><select class="srt" id="mMo" aria-label="เดือน"></select><button class="dx" data-close aria-label="ปิด">✕</button></div>
+  <div class="mb"><div class="mp"><div class="cr" id="cr"></div><svg id="map" role="group" aria-label="แผนที่"></svg><div class="lg" id="lg"></div><div id="tip" hidden></div></div><div class="pn2" id="pn"></div></div></dialog>
+<dialog id="pin" aria-labelledby="pinT"><form id="pinF"><h2 id="pinT">ใส่รหัสทีม</h2><p>ใส่ครั้งเดียว เครื่องนี้จะจำไว้ให้</p><input id="pinI" type="password" autocomplete="off" aria-label="รหัสทีม"><span class="er" id="pinE" role="alert"></span><button class="btn pri">เข้าใช้งาน</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="config.js"></script><script src="xlsx-stream.js"></script><script src="model.js"></script><script src="app.js"></script>
+</body>
+</html>
