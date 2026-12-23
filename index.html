@@ -36,6 +36,8 @@ h1{font-weight:500;font-size:1.55rem;line-height:1.2}.sub{color:var(--muted);fon
 .up:hover,.up.drag{background:var(--asoft);border-color:var(--accent)}.up b{display:block;font-weight:500;font-size:.86rem;line-height:1.3;color:var(--fg)}.up small{display:block;font-size:.8rem;color:var(--muted);line-height:1.3}
 .db .up{border-style:solid}.acts{display:flex;gap:10px}.acts .copy{height:auto;align-self:stretch;max-width:140px;padding-inline:11px;line-height:1.3;text-align:left}
 .lqa .btn{white-space:nowrap}
+.cpw{position:relative;display:flex}#cpm{position:absolute;z-index:30;top:calc(100% + 6px);right:0;width:250px;padding:6px;background:var(--panel);border:1px solid var(--tline);border-radius:14px;box-shadow:0 14px 30px rgba(10,40,90,.2)}#cpm button{display:block;width:100%;border:0;background:none;border-radius:9px;padding:8px 12px;min-height:44px;text-align:left;font-weight:500;line-height:1.3}#cpm button:hover,#cpm button:focus-visible{background:var(--asoft)}#cpm small{display:block;font-size:.8rem;font-weight:400;color:var(--muted)}
+@media(max-width:1300px){#cpm{right:auto;left:0}}@media(max-width:760px){.cpw{width:100%}#cpm{width:100%}}
 #note{padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:.9rem}#note.err{background:var(--badb);color:var(--bad);border-color:var(--bad)}
 .pbar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:9px;transition:width .2s}
 @media(max-width:760px){.tools .box,.acts{width:100%}.data{display:grid;grid-template-columns:1fr;gap:10px;width:100%}.box .up{flex:1 1 140px}.acts .copy{max-width:none;width:100%}.lqa .btn{flex:1 1 auto}h1{font-size:1.3rem}.wrap{padding-inline:14px}}
@@ -55,7 +57,7 @@ h1{font-weight:500;font-size:1.55rem;line-height:1.2}.sub{color:var(--muted);fon
         <button class="up" data-db="master"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span><b>Master_MOOC</b><small id="uMaster">–</small></span></button></div></div>
     </div>
     <div class="acts">
-      <button class="btn copy" id="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="12" rx="2"/><path d="M5 15H4V4a1 1 0 0 1 1-1h10v2"/></svg>สรุปการติดตาม NAD</button>
+      <div class="cpw"><button class="btn copy" id="copy" aria-haspopup="true" aria-expanded="false" aria-controls="cpm"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="12" rx="2"/><path d="M5 15H4V4a1 1 0 0 1 1-1h10v2"/></svg>สรุปการติดตาม NAD</button><div id="cpm" hidden><button data-k="van" data-n="VAN">VAN<small>Direct Sales Van</small></button><button data-k="sso" data-n="SSO">SSO<small>Sale Social Officer</small></button><button data-k="both" data-n="VAN + SSO">VAN + SSO<small>แยกหัวข้อในข้อความเดียว</small></button></div></div>
       <div class="box lqa"><span>Lead Qualification Assistant</span><div><button class="btn pri" id="mNad">Where NAD?</button><button class="btn pri" id="mPro">โปรไหนขายดีที่ไหน</button></div></div>
     </div>
   </div>
@@ -163,6 +165,6 @@ dialog[open]{display:flex;flex-direction:column}#dlg{width:min(620px,calc(100vw 
   <div class="mb"><div class="mp"><div class="cr" id="cr"></div><svg id="map" role="group" aria-label="แผนที่"></svg><div class="lg" id="lg"></div><div id="tip" hidden></div></div><div class="pn2" id="pn"></div></div></dialog>
 <dialog id="pin" aria-labelledby="pinT"><form id="pinF"><h2 id="pinT">ใส่รหัสทีม</h2><p>ใส่ครั้งเดียว เครื่องนี้จะจำไว้ให้</p><input id="pinI" type="password" autocomplete="off" aria-label="รหัสทีม"><span class="er" id="pinE" role="alert"></span><button class="btn pri">เข้าใช้งาน</button></form></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="config.js?v=2612231348"></script><script src="xlsx-stream.js?v=2612231348"></script><script src="model.js?v=2612231348"></script><script src="app.js?v=2612231348"></script>
+<script src="config.js?v=2612231508"></script><script src="xlsx-stream.js?v=2612231508"></script><script src="model.js?v=2612231508"></script><script src="app.js?v=2612231508"></script>
 </body>
 </html>

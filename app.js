@@ -79,7 +79,7 @@ async function delPack(id) { const m = packs[id]; await store.del("packs/" + id)
 let upKind = "", busy = false;
 const pick = (k, multi) => { if (busy) return toast("กำลังอ่านไฟล์ก่อนหน้าอยู่"); upKind = k; $("file").multiple = !!multi; $("file").value = ""; $("file").click(); };
 $("file").onchange = () => { const f = [...$("file").files]; if (f.length) upload(upKind, f); };
-const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=2612231348"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
+const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=2612231508"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
 async function upload(k, files) {
   busy = true; const kind = k === "unpaid" || k === "master" ? k : "sales", msg = [], bad = [];
   for (const f of files) {
@@ -227,11 +227,20 @@ function form(a, box) {
 }
 
 /* ---------- copy summary ---------- */
-$("copy").onclick = async () => {
-  if (!U) return toast("ยังไม่มีข้อมูล Unpaid"); const R = rows.filter(r => r.ch === "Direct Sales Van" && r.over && (!S.prov || r.prov === S.prov)), by = new Map(); R.forEach(r => { if (!by.has(r.code)) by.set(r.code, []); by.get(r.code).push(r); });
-  const amt = l => fmt(l.reduce((s, r) => s + owed(r), 0), 2), k = (l, s) => l.filter(r => stOf(r) === s).length, G = [...by.values()].sort((a, b) => b.length - a.length);
-  const t = [`สรุปการติดตาม NAD - ${S.prov || "ทุกจังหวัด"}`, `วันที่ ${dT(T)} (Unpaid Data ณ ${dT(U.asof)})`, `Direct Sales Van รวม ${R.length} Circuit ยอดค้าง ${amt(R)} บาท`, ...G.map((l, i) => `\n${i + 1}. ${l[l.length - 1].name}\n- Account ที่มีบิลค้างเกินกำหนด: ${l.length}\n- ยอดค้างรวม: ${amt(l)} บาท\n- โทรแล้ว/นัดจ่าย (ต้องโทรตามอีกรอบ): ${k(l, "โทรแล้ว/นัดจ่าย")} เคส\n- แจ้งว่าจ่ายแล้ว: ${k(l, "แจ้งว่าจ่ายแล้ว")} เคส\n- ยังไม่โทร: ${k(l, "ยังไม่โทร")} เคส`)].join("\n");
-  try { await navigator.clipboard.writeText(t); toast("ข้อความถูกคัดลอกไปยังคลิปบอร์ด"); } catch { $("dlgT").textContent = "สรุปการติดตาม NAD"; $("dlgB").innerHTML = `<p>คัดลอกอัตโนมัติไม่ได้ เลือกข้อความด้านล่างแล้วคัดลอก</p><textarea readonly></textarea>`; const x = $("dlgB").lastChild; x.value = t; $("dlg").showModal(); x.select(); }
+const CP = { van: [["VAN", "Direct Sales Van"]], sso: [["SSO", "Sale Social Officer"]], both: [["VAN", "Direct Sales Van"], ["SSO", "Sale Social Officer"]] };
+function summaryText(k) {
+  const amt = l => fmt(l.reduce((s, r) => s + owed(r), 0), 2), cnt = (l, s) => l.filter(r => stOf(r) === s).length;
+  const sec = ([tag, ch]) => { const R = rows.filter(r => r.ch === ch && r.over && (!S.prov || r.prov === S.prov)), by = new Map(); R.forEach(r => { if (!by.has(r.code)) by.set(r.code, []); by.get(r.code).push(r); });
+    return [`[${tag}] ${ch}`, `รวม ${R.length} Circuit ยอดค้าง ${amt(R)} บาท`, ...[...by.values()].sort((a, b) => b.length - a.length).map((l, i) => `\n${i + 1}. ${l[l.length - 1].name}\n- Account ที่มีบิลค้างเกินกำหนด: ${l.length}\n- ยอดค้างรวม: ${amt(l)} บาท\n- โทรแล้ว/นัดจ่าย (ต้องโทรตามอีกรอบ): ${cnt(l, "โทรแล้ว/นัดจ่าย")} เคส\n- แจ้งว่าจ่ายแล้ว: ${cnt(l, "แจ้งว่าจ่ายแล้ว")} เคส\n- ยังไม่โทร: ${cnt(l, "ยังไม่โทร")} เคส`)].join("\n"); };
+  return [`สรุปการติดตาม NAD - ${S.prov || "ทุกจังหวัด"}`, `วันที่ ${dT(T)} (Unpaid Data ณ ${dT(U.asof)})`, "", CP[k].map(sec).join("\n\n--------------------\n\n")].join("\n");
+}
+const cpMenu = on => { $("cpm").hidden = !on; $("copy").setAttribute("aria-expanded", on); };
+$("copy").onclick = () => { if (!U) return toast("ยังไม่มีข้อมูล Unpaid"); cpMenu($("cpm").hidden); if (!$("cpm").hidden) $("cpm").querySelector("button").focus(); };
+document.addEventListener("click", e => { if (!e.target.closest(".cpw")) cpMenu(false); });
+document.querySelector(".cpw").onkeydown = e => { if (e.key === "Escape") { cpMenu(false); $("copy").focus(); } };
+$("cpm").onclick = async e => {
+  const b = e.target.closest("[data-k]"); if (!b) return; cpMenu(false); const t = summaryText(b.dataset.k);
+  try { await navigator.clipboard.writeText(t); toast(`คัดลอกสรุป ${b.dataset.n} ไปยังคลิปบอร์ดแล้ว`); } catch { $("dlgT").textContent = "สรุปการติดตาม NAD"; $("dlgB").innerHTML = `<p>คัดลอกอัตโนมัติไม่ได้ เลือกข้อความด้านล่างแล้วคัดลอก</p><textarea readonly></textarea>`; const x = $("dlgB").lastChild; x.value = t; $("dlg").showModal(); x.select(); }
 };
 
 /* ---------- maps ---------- */
