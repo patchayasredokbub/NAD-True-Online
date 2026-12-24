@@ -90,7 +90,7 @@ h1{font-weight:500;font-size:1.55rem;line-height:1.2}.sub{color:var(--muted);fon
 .ch button::before{content:"";flex:none;width:17px;height:17px;border:1.5px solid var(--tline);border-radius:5px;background:var(--panel) center/13px no-repeat}
 .ch button:hover{background:var(--soft)}.ch button[aria-pressed=true]{background:var(--asoft);color:var(--dark);font-weight:500}
 .ch button[aria-pressed=true]::before{border-color:var(--accent);background-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l5 5 9-11'/%3E%3C/svg%3E")}
-.ch small{font-size:.8rem;font-weight:400;color:var(--muted)}
+.ch small{font-size:.8rem;font-weight:400;color:var(--muted)}.ch small b{font-weight:600;color:var(--dark);white-space:nowrap}
 @media(max-width:1000px){.flt{grid-template-columns:1fr 1fr;row-gap:14px;padding:14px 6px}.fr:nth-child(3){border-left:0}.fr{padding:0 8px}.ch button{flex-wrap:wrap;gap:0 9px;min-height:42px}.ch small{margin-left:26px;flex-basis:100%;text-align:left}}
 @media(max-width:600px){.fr{padding:0 4px}.ch button{padding:4px 6px;font-size:.86rem;flex-wrap:nowrap;gap:8px}.ch button:has(small){flex-wrap:wrap}}
 </style>
@@ -166,6 +166,6 @@ dialog[open]{display:flex;flex-direction:column}#dlg{width:min(620px,calc(100vw 
   <div class="mb"><div class="mp"><div class="cr" id="cr"></div><svg id="map" role="group" aria-label="แผนที่"></svg><div class="lg" id="lg"></div><div id="tip" hidden></div></div><div class="pn2" id="pn"></div></div></dialog>
 <dialog id="pin" aria-labelledby="pinT"><form id="pinF"><h2 id="pinT">ใส่รหัสทีม</h2><p>ใส่ครั้งเดียว เครื่องนี้จะจำไว้ให้</p><input id="pinI" type="password" autocomplete="off" aria-label="รหัสทีม"><span class="er" id="pinE" role="alert"></span><button class="btn pri">เข้าใช้งาน</button></form></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="config.js?v=2612240744"></script><script src="xlsx-stream.js?v=2612240744"></script><script src="model.js?v=2612240744"></script><script src="app.js?v=2612240744"></script>
+<script src="config.js?v=2612240748"></script><script src="xlsx-stream.js?v=2612240748"></script><script src="model.js?v=2612240748"></script><script src="app.js?v=2612240748"></script>
 </body>
 </html>

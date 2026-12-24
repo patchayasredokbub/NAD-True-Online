@@ -79,7 +79,7 @@ async function delPack(id) { const m = packs[id]; await store.del("packs/" + id)
 let upKind = "", busy = false;
 const pick = (k, multi) => { if (busy) return toast("กำลังอ่านไฟล์ก่อนหน้าอยู่"); upKind = k; $("file").multiple = !!multi; $("file").value = ""; $("file").click(); };
 $("file").onchange = () => { const f = [...$("file").files]; if (f.length) upload(upKind, f); };
-const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=2612240744"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
+const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=2612240748"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
 async function upload(k, files) {
   busy = true; const kind = k === "unpaid" || k === "master" ? k : "sales", msg = [], bad = [];
   for (const f of files) {
@@ -153,7 +153,7 @@ function filters() {
   const pv = [...new Set(rows.map(r => r.prov))].sort(); if (S.prov === null || (S.prov && !pv.includes(S.prov))) S.prov = pv.includes("SONGKHLA") ? "SONGKHLA" : "";
   $("fProv").innerHTML = `<option value="">ทุกจังหวัด</option>` + pv.map(p => `<option>${esc(p)}</option>`).join(""); $("fProv").value = S.prov; $("fCh").value = S.ch; $("sort").value = S.sort;
   if (STAFF && S.staff && !staffList().some(s => s.key === S.staff)) S.staff = ""; staffBox();
-  const am = actMonths(); S.mo = S.mo.filter(m => am.includes(+m)); $("cMo").innerHTML = am.map(m => `<button data-v="${m}">${ymT(m)}<small>เกรด ${ymT(addYm(m, 4))}</small></button>`).join("");
+  const am = actMonths(); S.mo = S.mo.filter(m => am.includes(+m)); $("cMo").innerHTML = am.map(m => `<button data-v="${m}">${ymT(m)}<small>เกรด ${ymT(addYm(m, 4))}${m === nextRound() ? " <b>(งวดถัดไป)</b>" : ""}</small></button>`).join("");
   document.querySelectorAll(".ch[data-g] button").forEach(b => b.setAttribute("aria-pressed", S[b.parentNode.dataset.g].includes(b.dataset.v)));
 }
 function staffBox() { const s = staffList().find(x => x.key === S.staff); if (document.activeElement !== $("fStaff")) $("fStaff").value = s ? label(s) : ""; $("staffX").hidden = !s; }
