@@ -79,7 +79,7 @@ async function delPack(id) { const m = packs[id]; await store.del("packs/" + id)
 let upKind = "", busy = false;
 const pick = (k, multi) => { if (busy) return toast("กำลังอ่านไฟล์ก่อนหน้าอยู่"); upKind = k; $("file").multiple = !!multi; $("file").value = ""; $("file").click(); };
 $("file").onchange = () => { const f = [...$("file").files]; if (f.length) upload(upKind, f); };
-const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=261224082154"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
+const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=261224082312"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
 async function upload(k, files) {
   busy = true; const kind = k === "unpaid" || k === "master" ? k : "sales", msg = [], bad = [];
   for (const f of files) {
@@ -309,7 +309,7 @@ async function facts() {
   return A;
 }
 async function openMap(mode) {
-  M.mode = mode; M.path = []; M.home = mode === "nad"; $("mT").textContent = mode === "nad" ? "Where NAD?" : "โปรไหนขายดีที่ไหน";
+  M.mode = mode; M.path = []; M.home = mode === "nad"; $("mT").textContent = mode === "nad" ? "Where NAD?" : "โปรไหน ขายดีที่ไหน?";
   const ms = mode === "nad" ? [...new Set(U ? U.m : [])].filter(Boolean) : [...new Set(mapSales().map(i => packs[i].ym))]; ms.sort((a, b) => b - a); if (M.mo[mode] && !ms.includes(+M.mo[mode])) M.mo[mode] = "";
   $("mMo").innerHTML = `<option value="">${mode === "nad" ? "ทุกเดือนติดตั้ง" : "ทุกเดือน"}</option>` + ms.map(m => `<option value="${m}">${mode === "nad" ? "ACT " : ""}${ymT(m)}</option>`).join(""); $("mMo").value = M.mo[mode]; $("mCh").value = M.ch;
   if (!$("mdl").open) $("mdl").showModal(); await refresh();
