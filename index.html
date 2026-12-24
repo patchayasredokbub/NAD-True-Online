@@ -148,7 +148,7 @@ dialog[open]{display:flex;flex-direction:column}#dlg{width:min(620px,calc(100vw 
 .row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px 14px}.row>div{flex:1}.row b{font-weight:500;display:block}.row small{color:var(--muted);overflow-wrap:anywhere}.row .btn{min-height:40px}.del{color:var(--bad);border-color:var(--bad)}
 .mb{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);flex:1;min-height:0;height:min(760px,calc(100dvh - 110px))}
 .mp{position:relative;background:var(--panel);display:flex;flex-direction:column;min-height:0}.cr{display:flex;flex-wrap:wrap;gap:2px 4px;padding:10px 14px;align-items:center;font-size:.92rem}.cr button{border:0;background:none;color:var(--dark);font-weight:500;padding:6px 8px;border-radius:8px;min-height:36px}.cr button:hover{background:var(--asoft)}.cr .go{margin-left:auto;border:1px solid var(--tline);background:var(--panel)}
-#map{flex:1;min-height:0;width:100%;display:block}#map path{stroke:var(--panel);stroke-width:1.2;vector-effect:non-scaling-stroke;cursor:pointer;fill:var(--idleb)}#map path:hover,#map path:focus{stroke:var(--dark);stroke-width:2.4;outline:0}#map path.on{stroke:var(--fg);stroke-width:3}#map path.few{fill-opacity:.5}
+#map{flex:1;min-height:0;width:100%;display:block}#map path{stroke:var(--panel);stroke-width:1.2;vector-effect:non-scaling-stroke;cursor:pointer;fill:var(--idleb)}#map path:hover,#map path:focus{stroke:var(--dark);stroke-width:2.4;outline:0}#map path.on{stroke:var(--fg);stroke-width:3}#map path.few{fill-opacity:.75}#map path.nd{fill:light-dark(#d2d9e3,#2c3b53)}.lg i.nd{background:light-dark(#d2d9e3,#2c3b53)}
 #map text{pointer-events:none;text-anchor:middle;font-weight:500;paint-order:stroke}
 .lg{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 14px 12px;font-size:.82rem;color:var(--muted)}.lg i{display:inline-block;width:16px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}.lg .rp{width:110px;height:12px;border-radius:6px}
 #tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--panel);border-radius:10px;padding:7px 11px;font-size:.84rem;max-width:230px;z-index:3;line-height:1.4}
@@ -166,6 +166,6 @@ dialog[open]{display:flex;flex-direction:column}#dlg{width:min(620px,calc(100vw 
   <div class="mb"><div class="mp"><div class="cr" id="cr"></div><svg id="map" role="group" aria-label="แผนที่"></svg><div class="lg" id="lg"></div><div id="tip" hidden></div></div><div class="pn2" id="pn"></div></div></dialog>
 <dialog id="pin" aria-labelledby="pinT"><form id="pinF"><h2 id="pinT">ใส่รหัสทีม</h2><p>ใส่ครั้งเดียว เครื่องนี้จะจำไว้ให้</p><input id="pinI" type="password" autocomplete="off" aria-label="รหัสทีม"><span class="er" id="pinE" role="alert"></span><button class="btn pri">เข้าใช้งาน</button></form></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="config.js?v=2612240748"></script><script src="xlsx-stream.js?v=2612240748"></script><script src="model.js?v=2612240748"></script><script src="app.js?v=2612240748"></script>
+<script src="config.js?v=2612240750"></script><script src="xlsx-stream.js?v=2612240750"></script><script src="model.js?v=2612240750"></script><script src="app.js?v=2612240750"></script>
 </body>
 </html>

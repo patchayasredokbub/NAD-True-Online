@@ -79,7 +79,7 @@ async function delPack(id) { const m = packs[id]; await store.del("packs/" + id)
 let upKind = "", busy = false;
 const pick = (k, multi) => { if (busy) return toast("กำลังอ่านไฟล์ก่อนหน้าอยู่"); upKind = k; $("file").multiple = !!multi; $("file").value = ""; $("file").click(); };
 $("file").onchange = () => { const f = [...$("file").files]; if (f.length) upload(upKind, f); };
-const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=2612240748"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
+const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=2612240750"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
 async function upload(k, files) {
   busy = true; const kind = k === "unpaid" || k === "master" ? k : "sales", msg = [], bad = [];
   for (const f of files) {
@@ -303,12 +303,12 @@ async function facts() {
   return A;
 }
 async function openMap(mode) {
-  M.mode = mode; M.path = []; $("mT").textContent = mode === "nad" ? "Where NAD?" : "โปรไหนขายดีที่ไหน";
-  const ms = mode === "nad" ? [...new Set(U ? U.m : [])].filter(Boolean) : [...new Set(Object.keys(packs).filter(i => i.startsWith("sales-")).map(i => packs[i].ym))]; ms.sort((a, b) => b - a); if (mode === "pro" && !ms.includes(+M.mo.pro)) M.mo.pro = ms[0] || "";
+  M.mode = mode; M.path = []; M.home = mode === "nad"; $("mT").textContent = mode === "nad" ? "Where NAD?" : "โปรไหนขายดีที่ไหน";
+  const ms = mode === "nad" ? [...new Set(U ? U.m : [])].filter(Boolean) : [...new Set(Object.keys(packs).filter(i => i.startsWith("sales-")).map(i => packs[i].ym))]; ms.sort((a, b) => b - a); if (M.mo[mode] && !ms.includes(+M.mo[mode])) M.mo[mode] = "";
   $("mMo").innerHTML = `<option value="">${mode === "nad" ? "ทุกเดือนติดตั้ง" : "ทุกเดือน"}</option>` + ms.map(m => `<option value="${m}">${mode === "nad" ? "ACT " : ""}${ymT(m)}</option>`).join(""); $("mMo").value = M.mo[mode]; $("mCh").value = M.ch;
   if (!$("mdl").open) $("mdl").showModal(); await refresh();
 }
-async function refresh() { const s = ++M.seq; M.facts = null; $("map").innerHTML = ""; $("lg").innerHTML = ""; $("cr").innerHTML = ""; $("pn").innerHTML = "<p>กำลังคำนวณข้อมูลพื้นที่…</p>"; try { const f = await facts(); if (s !== M.seq) return; M.facts = f; await drawMap(); } catch (e) { if (s === M.seq) $("pn").innerHTML = `<div class="wn">${esc(e.message || "โหลดข้อมูลไม่สำเร็จ")}</div>`; } }
+async function refresh() { const s = ++M.seq; M.facts = null; $("map").innerHTML = ""; $("lg").innerHTML = ""; $("cr").innerHTML = ""; $("pn").innerHTML = "<p>กำลังคำนวณข้อมูลพื้นที่…</p>"; try { const f = await facts(); if (s !== M.seq) return; M.facts = f; if (M.home) { M.home = false; const pv = Object.entries(MA.prov).find(([, p]) => p[1].toUpperCase() === S.prov)?.[0]; if (pv && f.get(pv)?.n) M.path = [MA.prov[pv][2], pv]; } await drawMap(); } catch (e) { if (s === M.seq) $("pn").innerHTML = `<div class="wn">${esc(e.message || "โหลดข้อมูลไม่สำเร็จ")}</div>`; } }
 $("mNad").onclick = () => openMap("nad"); $("mPro").onclick = () => openMap("pro"); $("mCh").onchange = e => { M.ch = e.target.value; refresh(); }; $("mMo").onchange = e => { M.mo[M.mode] = e.target.value; refresh(); };
 const NB = [["#fde3cf", "0-5%"], ["#f9bd92", "6-10%"], ["#ef8a57", "11-20%"], ["#d1502c", "21-30%"], ["#8f2413", ">30%"]], PR = ["#c9e3fc", "#0b3f86"], mix = t => "#" + [0, 1, 2].map(i => { const a = parseInt(PR[0].substr(1 + i * 2, 2), 16), b = parseInt(PR[1].substr(1 + i * 2, 2), 16); return Math.round(a + (b - a) * t).toString(16).padStart(2, "0"); }).join("");
 const pctN = e => e && e.n ? e.nad / e.n * 100 : 0, avgD = e => e && e.cd ? e.sd / e.cd : 0, avgP = e => e && e.z ? e.s / e.z : 0;
@@ -322,11 +322,11 @@ async function drawMap() {
   const svg = $("map"); svg.setAttribute("viewBox", vb.join(" ")); const R = svg.getBoundingClientRect(), k = Math.max(vb[2] / (R.width || 600), vb[3] / (R.height || 500));
   let lab = ""; const placed = []; const body = sh.map(x => { const e = F.get(x.id), [c, dk] = col(e), few = e && e.n > 0 && e.n < 5, nm = nameOf(x.id), w = (x.b[2] - x.b[0]) / k, h = (x.b[3] - x.b[1]) / k;
     if (e && e.n) { const v = M.mode === "nad" ? fmt(avgD(e)) : "฿" + fmt(avgP(e)), full = w > nm.length * 6.4 + 6 && h > 40, lw = full ? Math.max(nm.length * 6.6, 34) : v.length * 8, lh = full ? 32 : 16, bx = [x.c[0] / k - lw / 2, x.c[1] / k - lh / 2, x.c[0] / k + lw / 2, x.c[1] / k + lh / 2]; if ((full || (w > 20 && h > 15)) && !placed.some(q => bx[0] < q[2] && bx[2] > q[0] && bx[1] < q[3] && bx[3] > q[1])) { placed.push(bx); const ft = few ? 0 : dk, st = `fill="${ft ? "#fff" : "#10223a"}" stroke="${ft ? "rgba(30,10,5,.35)" : "rgba(255,255,255,.75)"}" stroke-width="${2.4 * k}"`; lab += full ? `<text x="${x.c[0]}" y="${x.c[1] - 3 * k}" font-size="${12 * k}" ${st}>${esc(nm)}</text><text x="${x.c[0]}" y="${x.c[1] + 13 * k}" font-size="${14 * k}" style="font-weight:700" ${st}>${v}</text>` : `<text x="${x.c[0]}" y="${x.c[1] + 4 * k}" font-size="${13 * k}" style="font-weight:600" ${st}>${v}</text>`; } }
-    return `<path d="${x.d}" data-id="${esc(x.id)}" tabindex="0" role="button" aria-label="${esc(nm)}" class="${few ? "few " : ""}${sel === x.id ? "on" : ""}"${c ? ` style="fill:${c}"` : ""}/>`; }).join("");
+    return `<path d="${x.d}" data-id="${esc(x.id)}" tabindex="0" role="button" aria-label="${esc(nm)}" class="${few ? "few " : ""}${e && e.n ? "" : "nd "}${sel === x.id ? "on" : ""}"${c ? ` style="fill:${c}"` : ""}/>`; }).join("");
   svg.innerHTML = body + lab; if (sel) { const o = svg.querySelector(".on"); if (o) o.parentNode.insertBefore(o, svg.querySelector("text")); }
   const pv = Object.entries(MA.prov).find(([, p]) => p[1].toUpperCase() === S.prov)?.[0], hop = pv && M.path[1] !== pv ? `<button class="go" data-hop="${pv}">ไปที่${esc(MA.prov[pv][0])}</button>` : "";
   $("cr").innerHTML = ["", ...M.path].map((c, i) => `${i ? "›" : ""}<button data-l="${i}">${esc(nameOf(c))}</button>`).join("") + hop;
-  $("lg").innerHTML = M.mode === "nad" ? `<span>สี = %NAD (Bill2 เกิน 30 DPD)</span>${NB.map(x => `<span><i style="background:${x[0]}"></i>${x[1]}</span>`).join("")}<span>ตัวเลข = DPD เฉลี่ย Bill1 และ Bill2 (วัน) · สีจาง = น้อยกว่า 5 Circuit</span>` : vals.length ? `<span>รายได้เฉลี่ยต่อการขาย</span><span>฿${fmt(lo)}</span><span class="rp" style="background:linear-gradient(90deg,${PR})"></span><span>฿${fmt(hi2)}</span><span>สีจาง = น้อยกว่า 5 Circuit</span>` : "";
+  $("lg").innerHTML = (M.mode === "nad" ? `<span>สี = %NAD (Bill2 เกิน 30 DPD)</span>${NB.map(x => `<span><i style="background:${x[0]}"></i>${x[1]}</span>`).join("")}<span>ตัวเลข = DPD เฉลี่ย Bill1 และ Bill2 (วัน) · สีจาง = น้อยกว่า 5 Circuit</span>` : vals.length ? `<span>รายได้เฉลี่ยต่อการขาย</span><span>฿${fmt(lo)}</span><span class="rp" style="background:linear-gradient(90deg,${PR})"></span><span>฿${fmt(hi2)}</span><span>สีจาง = น้อยกว่า 5 Circuit</span>` : "") + `<span><i class="nd"></i>${M.mode === "nad" ? "ไม่มี Circuit ใน Unpaid" : "ไม่มียอดขาย"}</span><span>มีข้อมูล ${sh.filter(x => F.get(x.id)?.n).length} จาก ${sh.length} พื้นที่</span>`;
   panel();
 }
 function panel() {
