@@ -79,7 +79,7 @@ async function delPack(id) { const m = packs[id]; await store.del("packs/" + id)
 let upKind = "", busy = false;
 const pick = (k, multi) => { if (busy) return toast("กำลังอ่านไฟล์ก่อนหน้าอยู่"); upKind = k; $("file").multiple = !!multi; $("file").value = ""; $("file").click(); };
 $("file").onchange = () => { const f = [...$("file").files]; if (f.length) upload(upKind, f); };
-const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=2612240800"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
+const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=2612240803"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
 async function upload(k, files) {
   busy = true; const kind = k === "unpaid" || k === "master" ? k : "sales", msg = [], bad = [];
   for (const f of files) {
@@ -201,7 +201,7 @@ async function summary() {
   const pN = nad / n * 100, pR = (nad + due) / n * 100, cap = l => Math.floor(n * l / 100 + 1e-9); let next = "";
   for (const [lim, nm] of [[20, "D"], [10, "B"], [5, "A+"]]) if (left / n * 100 > lim && nadLeft <= cap(lim)) { next = `ตามเก็บ Bill2 อีก ${left - cap(lim)} Circuit ได้เกรด ${nm}`; break; }
   const cell = (t, p, k) => { const [g, c] = gradeOf(p); return `<div class="g ${c}"><i>${g}</i><div><span>${t}</span><b class="n">${fmt(p, 1)}%</b><p class="n">${k} / ${n}<em> Circuit</em></p></div></div>`; };
-  if (seq !== gSeq) return; $("kGr").innerHTML = `<div class="top"><span>คาดการณ์ Grading</span>${sel}</div><div class="g2${paid ? " g3" : ""}">${cell("ตอนนี้", pN, nad)}${cell("ถ้า Bill2 <u>ค้างไม่จ่าย</u>", pR, nad + due)}${paid ? `<div class="gp">${cell(`ถ้าแจ้งจ่าย ${paid} เคส <u>จ่ายจริง</u>`, left / n * 100, left)}</div>` : ""}</div><div class="nx">${next ? `<b>${next}</b>` : ""}<small>NAD = Bill2 เกิน 30 DPD</small></div>`; $("gM").onchange = e => { S.act = +e.target.value; summary(); };
+  if (seq !== gSeq) return; $("kGr").innerHTML = `<div class="top"><span>คาดการณ์ Grading<small>NAD = Bill2 เกิน 30 DPD</small></span>${sel}</div><div class="g2">${cell("ตอนนี้", pN, nad)}${cell("ถ้า Bill2 <u>ค้างไม่จ่าย</u>", pR, nad + due)}${paid ? `<div class="gp">${cell(`ถ้าแจ้งจ่าย ${paid} Circuit จ่ายจริง`, left / n * 100, left)}</div>` : ""}</div>${next ? `<div class="nx">${next}</div>` : ""}`; $("gM").onchange = e => { S.act = +e.target.value; summary(); };
 }
 
 function match(r) {
