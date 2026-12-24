@@ -79,7 +79,7 @@ async function delPack(id) { const m = packs[id]; await store.del("packs/" + id)
 let upKind = "", busy = false;
 const pick = (k, multi) => { if (busy) return toast("กำลังอ่านไฟล์ก่อนหน้าอยู่"); upKind = k; $("file").multiple = !!multi; $("file").value = ""; $("file").click(); };
 $("file").onchange = () => { const f = [...$("file").files]; if (f.length) upload(upKind, f); };
-const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=2612231519"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
+const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=2612240734"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
 async function upload(k, files) {
   busy = true; const kind = k === "unpaid" || k === "master" ? k : "sales", msg = [], bad = [];
   for (const f of files) {
@@ -188,12 +188,14 @@ async function summary() {
   if (!id) return draw("–", "", `<p>ยังไม่มีไฟล์ new_sales ของ ${ymT(ym)} ในฐานข้อมูล</p>`);
   let P; try { P = await part(id, "pool"); } catch { return draw("–", "", "<p>โหลดยอดติดตั้งไม่สำเร็จ ลองเปิดหน้านี้ใหม่</p>"); }
   const cnt = P.n || P, n = [...who.codes].reduce((t, c) => t + (cnt[c] || 0), 0), mine = rows.filter(r => r.pk === S.staff && r.m === ym), nad = mine.filter(r => r.nad).length, due = mine.filter(r => r.B[1].over).length;
+  /* staff marked "แจ้งว่าจ่ายแล้ว": still unpaid in the file, shown as a separate case */
+  const said = r => stOf(r) === "แจ้งว่าจ่ายแล้ว", paid = mine.filter(r => (r.nad || r.B[1].over) && said(r)).length, nadLeft = mine.filter(r => r.nad && !said(r)).length, left = nad + due - paid;
   if (!n) return draw("–", "", `<p>ไม่มียอด Connect ใน ${ymT(ym)}${[...who.ms].some(m => m < ym) ? "" : "<br>ถ้าเป็นพนักงานใหม่เดือนนี้ = เกรด C"}</p>`);
   /* NAD = Bill2 past 30 DPD. "now" counts NAD only; "risk" adds Bill2 that is 1-30 days overdue */
   const pN = nad / n * 100, pR = (nad + due) / n * 100, cap = l => Math.floor(n * l / 100 + 1e-9); let next = "";
-  for (const [lim, nm] of [[20, "D"], [10, "B"], [5, "A+"]]) if (pR > lim && nad <= cap(lim)) { next = `ตามเก็บ Bill2 อีก ${nad + due - cap(lim)} Circuit ได้เกรด ${nm}`; break; }
+  for (const [lim, nm] of [[20, "D"], [10, "B"], [5, "A+"]]) if (left / n * 100 > lim && nadLeft <= cap(lim)) { next = `ตามเก็บ Bill2 อีก ${left - cap(lim)} Circuit ได้เกรด ${nm}`; break; }
   const cell = (t, p, k) => { const [g, c] = gradeOf(p); return `<div class="g ${c}"><i>${g}</i><div><span>${t}</span><b class="n">${fmt(p, 1)}%</b><p class="n">${k} / ${n} Circuit</p></div></div>`; };
-  if (seq !== gSeq) return; $("kGr").innerHTML = `<div class="top"><span>คาดการณ์ Grading</span>${sel}</div><div class="g2">${cell("ตอนนี้", pN, nad)}${cell("ถ้า Bill2 ที่ค้างไม่จ่าย", pR, nad + due)}</div><p>NAD = Bill2 เกิน 30 DPD${next ? ` · <b class="nx">${next}</b>` : ""}</p>`; $("gM").onchange = e => { S.act = +e.target.value; summary(); };
+  if (seq !== gSeq) return; $("kGr").innerHTML = `<div class="top"><span>คาดการณ์ Grading</span>${sel}</div><div class="g2">${cell("ตอนนี้", pN, nad)}${cell("ถ้า Bill2 ที่ค้างไม่จ่าย", pR, nad + due)}${paid ? `<div class="gp">${cell(`ถ้า ${paid} Circuit ที่แจ้งว่าจ่ายแล้ว จ่ายจริง`, left / n * 100, left)}</div>` : ""}</div><p>NAD = Bill2 เกิน 30 DPD${next ? ` · <b class="nx">${next}</b>` : ""}</p>`; $("gM").onchange = e => { S.act = +e.target.value; summary(); };
 }
 
 function match(r) {
@@ -225,7 +227,7 @@ function list() {
 $("list").onclick = async e => {
   const x = e.target.closest("[data-rm]");
   if (x) { if (!x.dataset.ok) { x.dataset.ok = 1; x.textContent = "ยืนยันลบบันทึกนี้"; return; } const id = x.closest("[data-a]").dataset.a; x.disabled = true;
-    try { await store.del("fu/" + id); delete fu[id]; if (openA === id) { $("list").querySelector("form")?.remove(); openA = draft = null; } list(); toast("ลบบันทึกแล้ว"); } catch (er) { x.disabled = false; toast(er.code === "invalid_argument" ? "บัญชีนี้ดูได้อย่างเดียว ลบไม่ได้" : "ลบไม่สำเร็จ ลองอีกครั้ง"); } return; }
+    try { await store.del("fu/" + id); delete fu[id]; if (S.staff) summary(); if (openA === id) { $("list").querySelector("form")?.remove(); openA = draft = null; } list(); toast("ลบบันทึกแล้ว"); } catch (er) { x.disabled = false; toast(er.code === "invalid_argument" ? "บัญชีนี้ดูได้อย่างเดียว ลบไม่ได้" : "ลบไม่สำเร็จ ลองอีกครั้ง"); } return; }
   if (!e.target.closest("[data-e]")) return; const c = e.target.closest("[data-a]"), a = c.dataset.a, same = openA === a; $("list").querySelector("form")?.remove(); openA = same ? null : a; draft = null; if (!same) { form(a, c.querySelector("[data-f]")); c.querySelector("form select").focus(); } };
 function form(a, box) {
   const r = rows.find(x => x.a === a), f = { ...(fu[a] || {}), ...(draft || {}) }, lim = limitDay(r), F = document.createElement("form"); F.dataset.a = a; F.noValidate = true;
@@ -233,12 +235,12 @@ function form(a, box) {
   <div class="f"><label for="q2">วันที่นัดชำระใหม่</label><input id="q2" name="nx" type="date" min="${iso(T)}" max="${iso(Math.max(lim, T))}" value="${esc(f.nx || "")}"><small>ห้ามเกิน ${dT(lim)} (ครบ 30 DPD)</small></div>
   <div class="f"><label for="q3">ชื่อลูกค้า</label><input id="q3" name="nm" maxlength="120" value="${esc(f.nm || "")}" autocomplete="off"></div><div class="f"><label for="q4">เบอร์โทรลูกค้า</label><input id="q4" name="tel" type="tel" maxlength="30" value="${esc(f.tel || "")}" autocomplete="off"></div>
   <div class="f" style="grid-column:1/-1"><label for="q5">บันทึกการโทร</label><textarea id="q5" name="nt" rows="2" maxlength="1000">${esc(f.nt || "")}</textarea></div><div class="full"><button class="btn pri">บันทึก</button><button class="btn" type="button" data-x>ยกเลิก</button><span class="er" role="alert"></span></div>`;
-  const E = F.elements, sync = () => { E.nx.disabled = E.st.value !== "โทรแล้ว/นัดจ่าย"; F.querySelector("#q1n").hidden = E.nx.disabled; }; sync(); E.st.onchange = sync;
+  const E = F.elements, sync = () => { E.nx.disabled = E.st.value !== "โทรแล้ว/นัดจ่าย"; F.querySelector("#q1n").hidden = !["โทรแล้ว/นัดจ่าย", "โทรแล้ว/ติดต่อไม่ได้"].includes(E.st.value); }; sync(); E.st.onchange = sync;
   F.oninput = () => { draft = Object.fromEntries(new FormData(F)); }; F.querySelector("[data-x]").onclick = () => { openA = draft = null; F.remove(); list(); };
   F.onsubmit = async e => { e.preventDefault(); const er = F.querySelector(".er"), nx = E.nx.disabled ? "" : E.nx.value; er.textContent = "";
     if (E.st.value === "โทรแล้ว/นัดจ่าย") { if (!nx) return er.textContent = "ใส่วันที่นัดชำระใหม่ก่อนบันทึก"; if (nx !== fu[a]?.nx && (nx < iso(T) || nx > iso(Math.max(lim, T)))) return er.textContent = `เลือกวันระหว่าง ${dT(T)} ถึง ${dT(Math.max(lim, T))}`; }
     const d = { m: r.m, c: r.c, code: r.code, sn: r.name, prov: r.prov, st: E.st.value, nx, nm: E.nm.value.trim(), tel: E.tel.value.trim(), nt: E.nt.value.trim(), at: Date.now() }, b = F.querySelector(".pri"); b.disabled = true;
-    try { await store.set("fu/" + a, d); fu[a] = d; openA = draft = null; F.remove(); list(); toast("บันทึกแล้ว"); } catch (x) { b.disabled = false; er.textContent = x.code === "invalid_argument" ? "บัญชีนี้ดูได้อย่างเดียว บันทึกไม่ได้" : "บันทึกไม่สำเร็จ ลองอีกครั้ง"; } };
+    try { await store.set("fu/" + a, d); fu[a] = d; openA = draft = null; F.remove(); if (S.staff) summary(); list(); toast("บันทึกแล้ว"); } catch (x) { b.disabled = false; er.textContent = x.code === "invalid_argument" ? "บัญชีนี้ดูได้อย่างเดียว บันทึกไม่ได้" : "บันทึกไม่สำเร็จ ลองอีกครั้ง"; } };
   box.append(F);
 }
 
@@ -338,7 +340,7 @@ function head() {
   $("asof").textContent = u ? `วันนี้ ${dT(T)} · Unpaid Data ณ ${dT(u.asof)}` + (store.shared ? "" : " · เก็บในเบราว์เซอร์นี้เท่านั้น") : "ยังไม่มีข้อมูล Unpaid Data";
   $("uUnpaid").textContent = u ? "ณ " + dT(u.asof) : "ยังไม่มีไฟล์"; $("uCur").textContent = c ? `${ymT(c.ym)} ถึง ${dT(c.last)}` : "ยังไม่มีไฟล์"; $("uDb").textContent = d.length ? `${d.length} เดือน ถึง ${ymT(packs[d.at(-1)].ym)}` : "ยังไม่มีไฟล์"; $("uMaster").textContent = m ? `${fmt(m.rows)} TEAM_CODE` : "ยังไม่มีไฟล์"; if (mgr && $("dlg").open) manager(mgr);
 }
-function watchFu() { const ms = actMonths(), k = ms.join(); if (k === visMonths) return; visMonths = k; unFu.forEach(f => f()); fu = {}; const by = {}; unFu = (store.shared ? ms : [0]).map(m => store.watch("fu", m, o => { by[m] = o; fu = Object.assign({}, ...Object.values(by)); list(); }, () => toast("โหลดบันทึกการติดตามไม่ได้"))); }
+function watchFu() { const ms = actMonths(), k = ms.join(); if (k === visMonths) return; visMonths = k; unFu.forEach(f => f()); fu = {}; const by = {}; unFu = (store.shared ? ms : [0]).map(m => store.watch("fu", m, o => { by[m] = o; fu = Object.assign({}, ...Object.values(by)); if (S.staff) summary(); list(); }, () => toast("โหลดบันทึกการติดตามไม่ได้"))); }
 let uv = "";
 async function onPacks(o, cached) {
   if (cached && !Object.keys(o).length) return; packs = Object.defineProperty({ ...o }, "ready", { value: true, enumerable: false }); head();

@@ -1,4 +1,4 @@
-importScripts("xlsx-stream.js?v=2612231519", "model.js?v=2612231519");
+importScripts("xlsx-stream.js?v=2612240734", "model.js?v=2612240734");
 onmessage = async e => {
   const { kind, file } = e.data; let last = 0;
   try { const r = await Model.run(kind, file, file.name, p => { if (p - last > .01) { last = p; postMessage({ p }); } }); postMessage({ ok: r }); }
