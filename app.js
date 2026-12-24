@@ -79,7 +79,7 @@ async function delPack(id) { const m = packs[id]; await store.del("packs/" + id)
 let upKind = "", busy = false;
 const pick = (k, multi) => { if (busy) return toast("กำลังอ่านไฟล์ก่อนหน้าอยู่"); upKind = k; $("file").multiple = !!multi; $("file").value = ""; $("file").click(); };
 $("file").onchange = () => { const f = [...$("file").files]; if (f.length) upload(upKind, f); };
-const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=2612240738"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
+const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=2612240744"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
 async function upload(k, files) {
   busy = true; const kind = k === "unpaid" || k === "master" ? k : "sales", msg = [], bad = [];
   for (const f of files) {
@@ -176,9 +176,15 @@ $("more").onclick = () => { shown += 40; list(); };
 const actMonths = () => [...new Set(rows.filter(r => r.live).map(r => r.m))].filter(Boolean).sort((a, b) => b - a);
 const gradeOf = p => p <= 5 ? ["A+", "gA"] : p <= 10 ? ["B", "gB"] : p <= 20 ? ["D", "gD"] : ["E", "gE"];
 let gSeq = 0;
+/* one box per install month still in play (from Unpaid); the next grade round comes first and stands out */
+function months(ov) {
+  const ms = actMonths().reverse(), nx = nextRound(); ms.sort((a, b) => (b === nx) - (a === nx) || a - b);
+  $("kMo").innerHTML = ms.map(m => { const l = ov.filter(r => r.m === m), on = S.mo.length === 1 && S.mo[0] === String(m); return `<button class="k mb1${m === nx ? " nxt" : ""}" data-m="${m}" aria-pressed="${on}"><span><i>ค้างเดือนติดตั้ง ${ymT(m)}</i>${m === nx ? "<em>งวดถัดไป</em>" : ""}</span><b class="n">${fmt(l.length)} <small>Circuit</small></b><p class="n">เกรด ${ymT(addYm(m, 4))} · ${fmt(l.reduce((s, r) => s + owed(r), 0), 2)} บาท</p></button>`; }).join("") || `<div class="k"><span>ค้างจ่ายตามเดือนติดตั้ง</span><b>–</b></div>`;
+}
+$("kMo").onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return; const m = b.dataset.m; if (S.mo.length === 1 && S.mo[0] === m) S.mo = []; else { S.mo = [m]; S.act = +m; } changed(); $("kMo").querySelector(`[data-m="${m}"]`)?.focus(); };
 async function summary() {
   const R = rows.filter(scope), ov = R.filter(r => r.over), u = " <small>Circuit</small>";
-  $("kAll").innerHTML = U ? fmt(ov.length) + u : "–"; $("kB1").innerHTML = U ? fmt(ov.filter(r => r.B[0].over).length) + u : "–"; $("kB2").innerHTML = U ? fmt(ov.filter(r => r.B[1].over).length) + u : "–"; $("kAmt").innerHTML = U ? fmt(ov.reduce((s, r) => s + owed(r), 0), 2) + " <small>บาท</small>" : "–";
+  $("kAll").innerHTML = U ? fmt(ov.length) + u : "–"; months(ov); $("kAmt").innerHTML = U ? fmt(ov.reduce((s, r) => s + owed(r), 0), 2) + " <small>บาท</small>" : "–";
   const seq = ++gSeq, ms = actMonths(); if (!ms.includes(S.act)) S.act = ms[0] || 0; const ym = S.act;
   const sel = ms.length ? `<select id="gM" aria-label="เดือนเกรด">${ms.map(m => `<option value="${m}" ${m === ym ? "selected" : ""}>เกรด ${ymT(addYm(m, 4))} (ACT ${ymT(m)})</option>`).join("")}</select>` : "";
   const draw = (g, c, h) => { if (seq !== gSeq) return; $("kGr").innerHTML = `<div class="top"><span>คาดการณ์ Grading</span>${sel}</div><div class="g ${c}"><i>${g}</i><div>${h}</div></div>`; if ($("gM")) $("gM").onchange = e => { S.act = +e.target.value; summary(); }; };
