@@ -79,7 +79,7 @@ async function delPack(id) { const m = packs[id]; await store.del("packs/" + id)
 let upKind = "", busy = false;
 const pick = (k, multi) => { if (busy) return toast("กำลังอ่านไฟล์ก่อนหน้าอยู่"); upKind = k; $("file").multiple = !!multi; $("file").value = ""; $("file").click(); };
 $("file").onchange = () => { const f = [...$("file").files]; if (f.length) upload(upKind, f); };
-const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=2612240811"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
+const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=261224081520"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
 async function upload(k, files) {
   busy = true; const kind = k === "unpaid" || k === "master" ? k : "sales", msg = [], bad = [];
   for (const f of files) {
@@ -368,5 +368,13 @@ async function start(data) {
   store.watch("packs", 0, (o, c) => { clearTimeout(slow); if (!busy && !packs.ready) note(""); onPacks(o, c); }, e => { clearTimeout(slow); loadErr = true; note(esc(e?.code === "setup" || e?.code === "server" ? e.message : "เชื่อมต่อฐานข้อมูลไม่ได้ ลองเปิดหน้านี้ใหม่"), true); list(); });
 }
 addEventListener("visibilitychange", () => { if (!document.hidden && today() !== T) { T = today(); build(); if (store) { head(); filters(); summary(); watchFu(); list(); loadStaff(); } } });
+/* GitHub Pages lets browsers keep an old copy for about 10 minutes, so ask for the live version and move to it. Waits while a form is open or a file is loading. */
+const VER = (document.querySelector('script[src*="app.js?v="]')?.src.match(/v=(\d+)/) || [])[1];
+async function checkVersion() {
+  if (!VER || !window.NAD_API || document.hidden || openA || busy || document.querySelector("dialog[open]")) return;
+  try { const t = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text(), v = (t.match(/app\.js\?v=(\d+)/) || [])[1];
+    if (v && v !== VER && !location.search.includes(v) && !openA && !busy) location.replace(location.pathname + "?v=" + v); } catch {}
+}
+checkVersion(); setInterval(checkVersion, 180000); addEventListener("visibilitychange", checkVersion);
 window.claude?.hot?.snapshot?.(() => ({ S, openA, draft })); window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
 }
