@@ -79,7 +79,7 @@ async function delPack(id) { const m = packs[id]; await store.del("packs/" + id)
 let upKind = "", busy = false;
 const pick = (k, multi) => { if (busy) return toast("กำลังอ่านไฟล์ก่อนหน้าอยู่"); upKind = k; $("file").multiple = !!multi; $("file").value = ""; $("file").click(); };
 $("file").onchange = () => { const f = [...$("file").files]; if (f.length) upload(upKind, f); };
-const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=261224081520"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
+const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=261224081837"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
 async function upload(k, files) {
   busy = true; const kind = k === "unpaid" || k === "master" ? k : "sales", msg = [], bad = [];
   for (const f of files) {
@@ -375,6 +375,8 @@ async function checkVersion() {
   try { const t = await (await fetch("index.html?t=" + Date.now(), { cache: "no-store" })).text(), v = (t.match(/app\.js\?v=(\d+)/) || [])[1];
     if (v && v !== VER && !location.search.includes(v) && !openA && !busy) location.replace(location.pathname + "?v=" + v); } catch {}
 }
+/* once the new version is showing, put the plain link back in the address bar */
+if (VER && location.search === "?v=" + VER) history.replaceState(null, "", location.pathname);
 checkVersion(); setInterval(checkVersion, 180000); addEventListener("visibilitychange", checkVersion);
 window.claude?.hot?.snapshot?.(() => ({ S, openA, draft })); window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
 }
