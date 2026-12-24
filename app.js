@@ -79,7 +79,7 @@ async function delPack(id) { const m = packs[id]; await store.del("packs/" + id)
 let upKind = "", busy = false;
 const pick = (k, multi) => { if (busy) return toast("กำลังอ่านไฟล์ก่อนหน้าอยู่"); upKind = k; $("file").multiple = !!multi; $("file").value = ""; $("file").click(); };
 $("file").onchange = () => { const f = [...$("file").files]; if (f.length) upload(upKind, f); };
-const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=261224082017"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
+const parse = (kind, file, cb) => new Promise((ok, no) => { const w = new Worker("worker.js?v=261224082154"); w.onmessage = e => { if (e.data.p !== undefined) return cb(e.data.p); w.terminate(); e.data.err ? no(new Error(e.data.err)) : ok(e.data.ok); }; w.onerror = e => { w.terminate(); no(new Error(e.message || "อ่านไฟล์ไม่สำเร็จ")); }; w.postMessage({ kind, file }); });
 async function upload(k, files) {
   busy = true; const kind = k === "unpaid" || k === "master" ? k : "sales", msg = [], bad = [];
   for (const f of files) {
@@ -284,12 +284,15 @@ const nameOf = c => !c ? "ประเทศไทย" : RG[c] || (c.length === 
 const chOk = s => { const [c, g] = s.split("|"); return M.ch === "all" || (M.ch === "ds" ? g === "Direct Sales" : FOCUS.includes(c)); };
 /* every fact is added at each level: country "", region, province, district, sub-district */
 const keys = c => { if (!c) return [""]; const p = c.slice(0, 2), k = ["", MA.prov[p]?.[2] || "?", p]; if (c.length >= 4) k.push(c.slice(0, 4)); if (c.length === 6) k.push(c); return k; };
-/* maps use the database only (complete new_sales months and Master_MOOC), never the in-month file */
-const dbSales = () => Object.keys(packs).filter(i => i.startsWith("sales-2")).sort();
-const dbText = () => { const d = dbSales().map(i => packs[i].ym); return d.length ? `ที่มา: ฐานข้อมูล new_sales ${d.length > 1 ? ymT(d[0]) + " - " : ""}${ymT(d.at(-1))} และ Master_MOOC` : ""; };
+/* maps combine the regular updates (Unpaid, in-month new_sales) with the database (complete new_sales months, Master_MOOC).
+   The in-month file is left out once the same month is in the database, so nothing is counted twice. */
+const mapSales = () => { const d = Object.keys(packs).filter(i => i.startsWith("sales-2")).sort(), c = packs["sales-current"]; return c && !packs["sales-" + c.ym] ? [...d, "sales-current"] : d; };
+const mapText = () => { const d = mapSales().filter(i => i !== "sales-current").map(i => packs[i].ym), c = mapSales().includes("sales-current") && packs["sales-current"];
+  const a = [M.mode === "nad" && packs.unpaid && `Unpaid ณ ${dT(packs.unpaid.asof)}`, c && `new_sales ${ymT(c.ym)} (ถึง ${dT(c.last)})`].filter(Boolean), b = [d.length && `new_sales ${d.length > 1 ? ymT(d[0]) + " - " : ""}${ymT(d.at(-1))}`, packs.master && "Master_MOOC"].filter(Boolean);
+  return "ที่มา: " + [a.length && "อัปเดตประจำ " + a.join(", "), b.length && "ฐานข้อมูล " + b.join(", ")].filter(Boolean).join(" + "); };
 async function facts() {
   await loadMaster(); MA.areaD ||= Object.fromEntries(Object.entries(MA.area).map(([c, a]) => [c.slice(0, 4), a[0]])); const A = new Map(), get = k => { let e = A.get(k); if (!e) A.set(k, e = { n: 0, nad: 0, sd: 0, cd: 0, s: 0, z: 0, pr: new Map() }); return e; };
-  const ids = dbSales();
+  const ids = mapSales();
   if (M.mode === "nad") {
     if (!U) throw new Error("ยังไม่มีไฟล์ Unpaid Data"); const at = new Map(), ms = [...new Set(U.m)];
     for (const mp of await pool(ids.filter(i => ms.includes(packs[i].ym)).map(i => () => part(i, "map")), 3)) mp.a.forEach((x, i) => at.set(x, mp.tm[mp.at[i]]));
@@ -300,14 +303,14 @@ async function facts() {
     }
     M.cover = fine < tot * .97 ? `ระบุอำเภอ/ตำบลได้ ${fmt(fine)} จาก ${fmt(tot)} Circuit เพิ่ม new_sales ของเดือนที่ขาดเพื่อให้ครบ` : "";
   } else {
-    const use = ids.filter(i => !M.mo.pro || packs[i].ym === +M.mo.pro); if (!use.length) throw new Error("ยังไม่มีไฟล์ new_sales ครบเดือนในฐานข้อมูล"); M.cover = "";
+    const use = ids.filter(i => !M.mo.pro || packs[i].ym === +M.mo.pro); if (!use.length) throw new Error("ยังไม่มีไฟล์ new_sales"); M.cover = "";
     for (const mp of await pool(use.map(i => () => part(i, "map")), 3)) { const g = mp.g, ok = mp.ch.map(chOk), lc = mp.tm.map(t => keys(locate(t))); for (let i = 0; i < g.t.length; i++) if (ok[g.c[i]]) { const [pc, pd] = mp.pr[g.p[i]]; for (const k of lc[g.t[i]]) { const e = get(k); e.n += g.n[i]; e.s += g.s[i]; e.z += g.z[i]; let q = e.pr.get(pc); if (!q) e.pr.set(pc, q = { d: pd, n: 0 }); q.n += g.n[i]; } } }
   }
   return A;
 }
 async function openMap(mode) {
   M.mode = mode; M.path = []; M.home = mode === "nad"; $("mT").textContent = mode === "nad" ? "Where NAD?" : "โปรไหนขายดีที่ไหน";
-  const ms = mode === "nad" ? [...new Set(U ? U.m : [])].filter(Boolean) : [...new Set(dbSales().map(i => packs[i].ym))]; ms.sort((a, b) => b - a); if (M.mo[mode] && !ms.includes(+M.mo[mode])) M.mo[mode] = "";
+  const ms = mode === "nad" ? [...new Set(U ? U.m : [])].filter(Boolean) : [...new Set(mapSales().map(i => packs[i].ym))]; ms.sort((a, b) => b - a); if (M.mo[mode] && !ms.includes(+M.mo[mode])) M.mo[mode] = "";
   $("mMo").innerHTML = `<option value="">${mode === "nad" ? "ทุกเดือนติดตั้ง" : "ทุกเดือน"}</option>` + ms.map(m => `<option value="${m}">${mode === "nad" ? "ACT " : ""}${ymT(m)}</option>`).join(""); $("mMo").value = M.mo[mode]; $("mCh").value = M.ch;
   if (!$("mdl").open) $("mdl").showModal(); await refresh();
 }
@@ -329,7 +332,7 @@ async function drawMap() {
   svg.innerHTML = body + lab; if (sel) { const o = svg.querySelector(".on"); if (o) o.parentNode.insertBefore(o, svg.querySelector("text")); }
   const pv = Object.entries(MA.prov).find(([, p]) => p[1].toUpperCase() === S.prov)?.[0], hop = pv && M.path[1] !== pv ? `<button class="go" data-hop="${pv}">ไปที่${esc(MA.prov[pv][0])}</button>` : "";
   $("cr").innerHTML = ["", ...M.path].map((c, i) => `${i ? "›" : ""}<button data-l="${i}">${esc(nameOf(c))}</button>`).join("") + hop;
-  $("lg").innerHTML = (M.mode === "nad" ? `<span>สี = %NAD (Bill2 เกิน 30 DPD)</span>${NB.map(x => `<span><i style="background:${x[0]}"></i>${x[1]}</span>`).join("")}<span>ตัวเลข = DPD เฉลี่ย Bill1 และ Bill2 (วัน) · สีจาง = น้อยกว่า 5 Circuit</span>` : vals.length ? `<span>รายได้เฉลี่ยต่อการขาย</span><span>฿${fmt(lo)}</span><span class="rp" style="background:linear-gradient(90deg,${PR})"></span><span>฿${fmt(hi2)}</span><span>สีจาง = น้อยกว่า 5 Circuit</span>` : "") + `<span><i class="nd"></i>${M.mode === "nad" ? "ไม่มี Circuit ใน Unpaid" : "ไม่มียอดขาย"}</span><span>มีข้อมูล ${sh.filter(x => F.get(x.id)?.n).length} จาก ${sh.length} พื้นที่</span><span>${dbText()}</span>`;
+  $("lg").innerHTML = (M.mode === "nad" ? `<span>สี = %NAD (Bill2 เกิน 30 DPD)</span>${NB.map(x => `<span><i style="background:${x[0]}"></i>${x[1]}</span>`).join("")}<span>ตัวเลข = DPD เฉลี่ย Bill1 และ Bill2 (วัน) · สีจาง = น้อยกว่า 5 Circuit</span>` : vals.length ? `<span>รายได้เฉลี่ยต่อการขาย</span><span>฿${fmt(lo)}</span><span class="rp" style="background:linear-gradient(90deg,${PR})"></span><span>฿${fmt(hi2)}</span><span>สีจาง = น้อยกว่า 5 Circuit</span>` : "") + `<span><i class="nd"></i>${M.mode === "nad" ? "ไม่มี Circuit ใน Unpaid" : "ไม่มียอดขาย"}</span><span>มีข้อมูล ${sh.filter(x => F.get(x.id)?.n).length} จาก ${sh.length} พื้นที่</span><span>${mapText()}</span>`;
   panel();
 }
 function panel() {
